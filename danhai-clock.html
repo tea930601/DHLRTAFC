@@ -7,6 +7,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="淡海V11時鐘" />
   <title>淡海輕軌 V11 時刻時鐘（V09 藍海線銜接）</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiB2aWV3Qm94PSIwIDAgMTI4IDEyOCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsbGVkYnk9InRpdGxlIGRlc2MiPgogIDx0aXRsZSBpZD0idGl0bGUiPua3oea1t+i8lei7jOaZgumQmDwvdGl0bGU+CiAgPGRlc2MgaWQ9ImRlc2MiPuiXjee2oOiJsuWck+inkuW6le+8jOeZveiJsuWIl+i7iueahOWJjeaTi+miqOeOu+eSg+S4reacieS4gOe1hOaZgumQmOaMh+mHne+8jOS4i+aWueW7tuS8uOWHuuWFqemBk+i7jOmBk+OAgjwvZGVzYz4KICA8cmVjdCB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCIgcng9IjI4IiBmaWxsPSIjMDA4MmEyIi8+CiAgPHBhdGggZmlsbD0iI2JhZTdlZiIgZD0iTTQ3IDg1aDhsLTcgMTJoMzJsLTctMTJoOGwxNSAyM2gtOWwtMy01SDQ0bC0zIDVoLTl6Ii8+CiAgPHBhdGggZmlsbD0iI2YyZmFmYyIgZmlsbC1ydWxlPSJldmVub2RkIiBkPSIKICAgIE02NCAyMGMxMyAwIDIzIDIgMjkgNiA1IDQgNyA5IDggMTdsMiAyOWMxIDEwLTQgMTctMTMgMjAtOSAzLTE4IDQtMjYgNHMtMTctMS0yNi00Yy05LTMtMTQtMTAtMTMtMjBsMi0yOWMxLTggMy0xMyA4LTE3IDYtNCAxNi02IDI5LTZ6CiAgICBNNjQgMzFjLTEwIDAtMTggMS0yNCAzLTMgMS00IDQtNCA3bC0yIDE3YzAgMyAxIDUgNCA2IDkgNCAxOCA2IDI2IDZzMTctMiAyNi02YzMtMSA0LTMgNC02bC0yLTE3YzAtMy0xLTYtNC03LTYtMi0xNC0zLTI0LTN6CiAgICBNMzYgNzNsMTIgNGMyIDEgMyAyIDMgNHYybC0xMy00Yy0yLTEtMy0yLTMtNHoKICAgIE05MiA3M2wtMTIgNGMtMiAxLTMgMi0zIDR2MmwxMy00YzItMSAzLTIgMy00eiIvPgogIDxwYXRoIGQ9Im01MSA0NSAxMyA5IDE1LTE1IiBmaWxsPSJub25lIiBzdHJva2U9IiNiYWU3ZWYiIHN0cm9rZS13aWR0aD0iNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CiAgPGNpcmNsZSBjeD0iNjQiIGN5PSI1NCIgcj0iMy45IiBmaWxsPSIjZjJmYWZjIi8+Cjwvc3ZnPgo=" />
   <style>
 :root {
       color-scheme: light;
@@ -41,66 +42,70 @@
     }
     :root[data-theme="dark"] {
       color-scheme: dark;
-      --bg: #101815;
-      --surface: #18231e;
-      --surface-2: #1e2d25;
-      --surface-hover: #293c30;
-      --border: #475b4d;
-      --border-soft: #35473b;
-      --text: #ecf1e6;
-      --text-muted: #afc1b0;
-      --primary: #a1d5ad;
-      --primary-fg: #10271a;
-      --green: #9acfa7;
-      --green-bg: #263d2e;
-      --green-bd: #516e58;
-      --blue: #8fc6d4;
-      --blue-bg: #223b40;
-      --blue-bd: #506f73;
+      --bg: #0f1317;
+      --surface: #151b21;
+      --surface-2: #202a32;
+      --surface-hover: #29363e;
+      --border: #39505a;
+      --border-soft: #2a3942;
+      --text: #edf2f6;
+      --text-muted: #afbbc5;
+      --primary: #7fd7e6;
+      --primary-fg: #072b34;
+      --green: #85c9a6;
+      --green-bg: #223a31;
+      --green-bd: #496d5c;
+      --blue: #84c4ec;
+      --blue-bg: #203848;
+      --blue-bd: #506f85;
       --red: #f4a797;
-      --red-bg: #3e2c28;
-      --red-bd: #84635b;
-      --amber: #e7bd7b;
-      --amber-bg: #3c3323;
-      --amber-bd: #807058;
-      --muted-bg: #2d3930;
-      --muted-bd: #526455;
-      --mast: #122920;
-      --mast-text: #e8efdf;
-      --mast-muted: #b4c8b6;
-      --mast-line: #506d58;
+      --red-bg: #3e2b2c;
+      --red-bd: #826062;
+      --amber: #efbc78;
+      --amber-bg: #3c3021;
+      --amber-bd: #7c6447;
+      --muted-bg: #2b353e;
+      --muted-bd: #465765;
+      --mast: #083c4b;
+      --mast-text: #f1f9fb;
+      --mast-muted: #c2e0e7;
+      --mast-line: #77b7c4;
+      --mast-accent: #0082a2;
+      --timer-color: var(--primary);
     }
     @media (prefers-color-scheme: dark) {
     :root[data-theme="auto"] {
       color-scheme: dark;
-      --bg: #101815;
-      --surface: #18231e;
-      --surface-2: #1e2d25;
-      --surface-hover: #293c30;
-      --border: #475b4d;
-      --border-soft: #35473b;
-      --text: #ecf1e6;
-      --text-muted: #afc1b0;
-      --primary: #a1d5ad;
-      --primary-fg: #10271a;
-      --green: #9acfa7;
-      --green-bg: #263d2e;
-      --green-bd: #516e58;
-      --blue: #8fc6d4;
-      --blue-bg: #223b40;
-      --blue-bd: #506f73;
+      --bg: #0f1317;
+      --surface: #151b21;
+      --surface-2: #202a32;
+      --surface-hover: #29363e;
+      --border: #39505a;
+      --border-soft: #2a3942;
+      --text: #edf2f6;
+      --text-muted: #afbbc5;
+      --primary: #7fd7e6;
+      --primary-fg: #072b34;
+      --green: #85c9a6;
+      --green-bg: #223a31;
+      --green-bd: #496d5c;
+      --blue: #84c4ec;
+      --blue-bg: #203848;
+      --blue-bd: #506f85;
       --red: #f4a797;
-      --red-bg: #3e2c28;
-      --red-bd: #84635b;
-      --amber: #e7bd7b;
-      --amber-bg: #3c3323;
-      --amber-bd: #807058;
-      --muted-bg: #2d3930;
-      --muted-bd: #526455;
-      --mast: #122920;
-      --mast-text: #e8efdf;
-      --mast-muted: #b4c8b6;
-      --mast-line: #506d58;
+      --red-bg: #3e2b2c;
+      --red-bd: #826062;
+      --amber: #efbc78;
+      --amber-bg: #3c3021;
+      --amber-bd: #7c6447;
+      --muted-bg: #2b353e;
+      --muted-bd: #465765;
+      --mast: #083c4b;
+      --mast-text: #f1f9fb;
+      --mast-muted: #c2e0e7;
+      --mast-line: #77b7c4;
+      --mast-accent: #0082a2;
+      --timer-color: var(--primary);
     }
     }
 
@@ -374,7 +379,7 @@
 
     .big-timer.urgent { color: var(--red); }
     .big-timer.soon   { color: var(--amber); }
-    .big-timer.calm   { color: var(--text); }
+    .big-timer.calm   { color: var(--timer-color, var(--text)); }
 
     .leave-sub {
       font-size: 12px;
@@ -664,7 +669,7 @@
     .hidden { display: none !important; }
     body {font-variant-numeric:tabular-nums;padding:max(12px,env(safe-area-inset-top)) 10px max(12px,env(safe-area-inset-bottom))}
     .app-shell {max-width:480px;border-radius:9px}
-    .header {background:var(--mast);color:var(--mast-text);border:0;padding:14px 16px;flex-wrap:wrap}
+    .header {box-shadow:inset 0 -3px var(--mast-accent, transparent);background:var(--mast);color:var(--mast-text);border:0;padding:14px 16px;flex-wrap:wrap}
     .brand {gap:9px}
     .brand-dot {border:1px solid var(--mast-muted);background:transparent;color:var(--mast-muted);width:auto;height:auto;padding:3px 5px;border-radius:4px}
     .brand-title {font-size:17px;letter-spacing:.01em}
@@ -1871,7 +1876,7 @@
 
       const h = st.hero;
       const heroInfo = describeHeroTimer(st);
-      const timerColor = heroInfo.urgency === "urgent" ? red : heroInfo.urgency === "soon" ? amber : fg;
+      const timerColor = heroInfo.urgency === "urgent" ? red : heroInfo.urgency === "soon" ? amber : color("timer-color") || fg;
 
       ctx.fillStyle = muted;
       ctx.font = "600 24px 'Segoe UI', 'Microsoft JhengHei UI', 'PingFang TC', sans-serif";

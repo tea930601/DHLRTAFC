@@ -45,66 +45,70 @@
     }
     :root[data-theme="dark"] {
       color-scheme: dark;
-      --bg: #101815;
-      --surface: #18231e;
-      --surface-2: #1e2d25;
-      --surface-hover: #293c30;
-      --border: #475b4d;
-      --border-soft: #35473b;
-      --text: #ecf1e6;
-      --text-muted: #afc1b0;
-      --primary: #a1d5ad;
-      --primary-fg: #10271a;
-      --green: #9acfa7;
-      --green-bg: #263d2e;
-      --green-bd: #516e58;
-      --blue: #8fc6d4;
-      --blue-bg: #223b40;
-      --blue-bd: #506f73;
+      --bg: #0f1317;
+      --surface: #151b21;
+      --surface-2: #202a32;
+      --surface-hover: #29363e;
+      --border: #39505a;
+      --border-soft: #2a3942;
+      --text: #edf2f6;
+      --text-muted: #afbbc5;
+      --primary: #7fd7e6;
+      --primary-fg: #072b34;
+      --green: #85c9a6;
+      --green-bg: #223a31;
+      --green-bd: #496d5c;
+      --blue: #84c4ec;
+      --blue-bg: #203848;
+      --blue-bd: #506f85;
       --red: #f4a797;
-      --red-bg: #3e2c28;
-      --red-bd: #84635b;
-      --amber: #e7bd7b;
-      --amber-bg: #3c3323;
-      --amber-bd: #807058;
-      --muted-bg: #2d3930;
-      --muted-bd: #526455;
-      --mast: #122920;
-      --mast-text: #e8efdf;
-      --mast-muted: #b4c8b6;
-      --mast-line: #506d58;
+      --red-bg: #3e2b2c;
+      --red-bd: #826062;
+      --amber: #efbc78;
+      --amber-bg: #3c3021;
+      --amber-bd: #7c6447;
+      --muted-bg: #2b353e;
+      --muted-bd: #465765;
+      --mast: #083c4b;
+      --mast-text: #f1f9fb;
+      --mast-muted: #c2e0e7;
+      --mast-line: #77b7c4;
+      --mast-accent: #0082a2;
+      --timer-color: var(--primary);
     }
     @media (prefers-color-scheme: dark) {
     :root[data-theme="auto"] {
       color-scheme: dark;
-      --bg: #101815;
-      --surface: #18231e;
-      --surface-2: #1e2d25;
-      --surface-hover: #293c30;
-      --border: #475b4d;
-      --border-soft: #35473b;
-      --text: #ecf1e6;
-      --text-muted: #afc1b0;
-      --primary: #a1d5ad;
-      --primary-fg: #10271a;
-      --green: #9acfa7;
-      --green-bg: #263d2e;
-      --green-bd: #516e58;
-      --blue: #8fc6d4;
-      --blue-bg: #223b40;
-      --blue-bd: #506f73;
+      --bg: #0f1317;
+      --surface: #151b21;
+      --surface-2: #202a32;
+      --surface-hover: #29363e;
+      --border: #39505a;
+      --border-soft: #2a3942;
+      --text: #edf2f6;
+      --text-muted: #afbbc5;
+      --primary: #7fd7e6;
+      --primary-fg: #072b34;
+      --green: #85c9a6;
+      --green-bg: #223a31;
+      --green-bd: #496d5c;
+      --blue: #84c4ec;
+      --blue-bg: #203848;
+      --blue-bd: #506f85;
       --red: #f4a797;
-      --red-bg: #3e2c28;
-      --red-bd: #84635b;
-      --amber: #e7bd7b;
-      --amber-bg: #3c3323;
-      --amber-bd: #807058;
-      --muted-bg: #2d3930;
-      --muted-bd: #526455;
-      --mast: #122920;
-      --mast-text: #e8efdf;
-      --mast-muted: #b4c8b6;
-      --mast-line: #506d58;
+      --red-bg: #3e2b2c;
+      --red-bd: #826062;
+      --amber: #efbc78;
+      --amber-bg: #3c3021;
+      --amber-bd: #7c6447;
+      --muted-bg: #2b353e;
+      --muted-bd: #465765;
+      --mast: #083c4b;
+      --mast-text: #f1f9fb;
+      --mast-muted: #c2e0e7;
+      --mast-line: #77b7c4;
+      --mast-accent: #0082a2;
+      --timer-color: var(--primary);
     }
     }
 
@@ -325,7 +329,7 @@
     * { box-sizing:border-box }
     body { margin:0; background:var(--bg); color:var(--text); font:15px/1.5 var(--font-sans); -webkit-font-smoothing:antialiased; font-variant-numeric:tabular-nums }
     button { color:inherit }
-    .topbar { background:var(--mast); color:var(--mast-text); padding:max(12px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) 16px max(18px,env(safe-area-inset-left)) }
+    .topbar { box-shadow:inset 0 -3px var(--mast-accent, transparent); background:var(--mast); color:var(--mast-text); padding:max(12px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) 16px max(18px,env(safe-area-inset-left)) }
     .topbar-inner,.layout { max-width:1000px; margin:auto }
     .mast-row,.brand,.topbar-actions,.station-line,.station-trigger,.footnote,.status-strip,.row-top,.trip-top,.later-title { display:flex;align-items:center }
     .mast-row,.station-line,.status-strip,.footnote,.row-top,.trip-top,.later-title { justify-content:space-between;gap:12px }
@@ -359,6 +363,7 @@
     .trip h1 {font-size:clamp(25px,5.9vw,36px);line-height:1.22;margin:7px 0 5px;font-weight:680;letter-spacing:-.025em;overflow-wrap:anywhere}
     .counter {display:flex;align-items:baseline;gap:4px;flex-shrink:0;font-size:14px;font-weight:650}
     .counter b {font:550 clamp(47px,12vw,73px)/.94 var(--font-mono);font-variant-numeric:tabular-nums;letter-spacing:-.055em}
+    .counter:not(.state) b {color:var(--timer-color, var(--text))}
     .counter.state {font-size:16px;color:var(--amber)}
     .times {font-family:var(--font-mono);font-variant-numeric:tabular-nums}
     .journey,.departures {padding:19px 0 15px;border-bottom:1px solid var(--border)}
@@ -1005,8 +1010,7 @@
       const mode = settings.theme;
       document.documentElement.dataset.theme = mode;
       $("theme-select").value = mode;
-      const night = mode === "dark" || (mode === "auto" && systemDark.matches);
-      $("chrome-color").content = night ? "#122920" : "#173c32";
+      $("chrome-color").content = getComputedStyle(document.documentElement).getPropertyValue("--mast").trim();
       document.querySelectorAll(".theme-btn").forEach((button) => {
         const selected = button.dataset.theme === mode;
         button.classList.toggle("primary", selected);
