@@ -2,7 +2,21 @@
 <html lang="zh-Hant" data-theme="auto">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta id="app-viewport" name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <script>
+    const homeScreenApp = navigator.standalone === true || matchMedia("(display-mode: standalone)").matches;
+    if (homeScreenApp) {
+      document.documentElement.setAttribute("data-home-screen", "");
+      const viewport = document.getElementById("app-viewport");
+      viewport.content += ", maximum-scale=1, user-scalable=no";
+      const preventZoom = event => event.preventDefault();
+      document.addEventListener("gesturestart", preventZoom, { passive: false });
+      document.addEventListener("gesturechange", preventZoom, { passive: false });
+      document.addEventListener("touchmove", event => {
+        if (event.touches.length > 1 && event.cancelable) preventZoom(event);
+      }, { passive: false });
+    }
+  </script>
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="淡海輕軌" />
@@ -331,6 +345,21 @@
     button { color:inherit }
     .topbar { box-shadow:inset 0 -3px var(--mast-accent, transparent); background:var(--mast); color:var(--mast-text); padding:max(12px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) 16px max(18px,env(safe-area-inset-left)) }
     .topbar-inner,.layout { max-width:1000px; margin:auto }
+    :root[data-home-screen] {
+      scroll-padding-top: var(--app-header-height, 0px);
+      overscroll-behavior-y: none;
+      touch-action: pan-x pan-y;
+    }
+    [data-home-screen] .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      padding-top: max(16px, calc(env(safe-area-inset-top) + 12px));
+    }
+    [data-home-screen] .layout { min-height: calc(100dvh - var(--app-header-height, 0px)); }
+    [data-home-screen] .sheet-body,
+    [data-home-screen] .ipad-sidebar { touch-action: pan-x pan-y; }
+    [data-home-screen] .field textarea { font-size: 16px; }
     .mast-row,.brand,.topbar-actions,.station-line,.station-trigger,.footnote,.status-strip,.row-top,.trip-top,.later-title { display:flex;align-items:center }
     .mast-row,.station-line,.status-strip,.footnote,.row-top,.trip-top,.later-title { justify-content:space-between;gap:12px }
     .brand { gap:7px; font-size:14px;font-weight:650;letter-spacing:.06em }
@@ -401,18 +430,22 @@
     @media(min-width:760px){
       .modal-backdrop {align-items:center;padding:20px}.sheet {border-radius:12px}
 
-      .topbar {padding-left:26px;padding-right:26px}
-      .layout {display:grid;grid-template-columns:205px minmax(0,1fr);gap:30px;padding:20px 26px 28px}
+      .topbar {padding-left:max(26px,env(safe-area-inset-left));padding-right:max(26px,env(safe-area-inset-right))}
+      .layout {display:grid;grid-template-columns:205px minmax(0,1fr);gap:30px;padding:20px max(26px,env(safe-area-inset-right)) max(28px,env(safe-area-inset-bottom)) max(26px,env(safe-area-inset-left))}
       .ipad-sidebar {display:block;align-self:start;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}
+      [data-home-screen] .ipad-sidebar {
+        top: calc(var(--app-header-height, 0px) + 12px);
+        max-height: max(0px, calc(100dvh - var(--app-header-height, 0px) - 24px));
+      }
       .map-card {border-right:1px solid var(--border);border-radius:0}
       .main-col {max-width:680px}
       .station-list-btn {min-height:40px}
       .trip,.journey,.departures {padding-top:22px;padding-bottom:20px}
     }
     @media(max-width:360px) {
-      .topbar {padding-left:13px;padding-right:13px}
+      .topbar {padding-left:max(13px,env(safe-area-inset-left));padding-right:max(13px,env(safe-area-inset-right))}
       .topbar-actions {gap:0}
-      .layout {padding-left:15px;padding-right:15px}
+      .layout {padding-left:max(15px,env(safe-area-inset-left));padding-right:max(15px,env(safe-area-inset-right))}
       .topbar-actions button,.topbar-actions select {padding-left:3px;padding-right:3px}
       .counter b {font-size:43px}
     }
@@ -1247,7 +1280,8 @@
       tripSelection = { direction: control.dataset.dir, train: control.dataset.train };
       render();
       const tripPanel = $("trip-panel");
-      if (tripPanel.getBoundingClientRect().top < 0) tripPanel.scrollIntoView({ block: "start" });
+      const visibleTop = homeScreenApp ? document.querySelector(".topbar").getBoundingClientRect().bottom : 0;
+      if (tripPanel.getBoundingClientRect().top < visibleTop) tripPanel.scrollIntoView({ block: "start" });
     });
     $("nearby-bar").addEventListener("click", event => {
       const button = event.target.closest("button[data-station]");
@@ -1330,6 +1364,16 @@
     // Register Offline Service Worker when served over HTTPS or localhost
     if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
       navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
+
+    // Keep anchored content and the station sidebar below the installed app's header.
+    if (homeScreenApp) {
+      const header = document.querySelector(".topbar");
+      const measureHeader = () => {
+        document.documentElement.style.setProperty("--app-header-height", header.offsetHeight + "px");
+      };
+      measureHeader();
+      new ResizeObserver(measureHeader).observe(header);
     }
 
     // Boot
