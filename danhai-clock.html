@@ -1,0 +1,1800 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="auto">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="淡海V11時鐘" />
+  <title>淡海輕軌 V11 時刻時鐘（V09 藍海線銜接）</title>
+  <style>
+    :root {
+      --bg: #f3f5f8;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --surface-hover: #eef2f6;
+      --border: #dde3ec;
+      --border-soft: #e8edf4;
+      --text: #111827;
+      --text-muted: #5b6576;
+      --primary: #0f6cbd;
+      --primary-fg: #ffffff;
+      --green: #15803d;
+      --green-bg: rgba(21, 128, 61, 0.11);
+      --green-bd: rgba(21, 128, 61, 0.32);
+      --blue: #0284c7;
+      --blue-bg: rgba(2, 132, 199, 0.11);
+      --blue-bd: rgba(2, 132, 199, 0.32);
+      --amber: #b45309;
+      --amber-bg: rgba(217, 119, 6, 0.13);
+      --amber-bd: rgba(217, 119, 6, 0.36);
+      --red: #b91c1c;
+      --red-bg: rgba(220, 38, 38, 0.11);
+      --red-bd: rgba(220, 38, 38, 0.34);
+      --muted-bg: rgba(100, 116, 139, 0.1);
+      --muted-bd: rgba(100, 116, 139, 0.26);
+      --shadow: 0 8px 28px rgba(15, 23, 42, 0.08);
+      --font-sans: "Segoe UI", "Microsoft JhengHei UI", "PingFang TC", "Noto Sans TC", -apple-system, sans-serif;
+      --font-mono: "Cascadia Mono", "Consolas", "SF Mono", ui-monospace, monospace;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root[data-theme="auto"] {
+        --bg: #11141a;
+        --surface: #181c24;
+        --surface-2: #1f2430;
+        --surface-hover: #262c3b;
+        --border: #2c3344;
+        --border-soft: #242a38;
+        --text: #f1f5f9;
+        --text-muted: #9aa5b8;
+        --primary: #3b9eff;
+        --primary-fg: #0b1220;
+        --green: #4ade80;
+        --green-bg: rgba(74, 222, 128, 0.14);
+        --green-bd: rgba(74, 222, 128, 0.36);
+        --blue: #38bdf8;
+        --blue-bg: rgba(56, 189, 248, 0.14);
+        --blue-bd: rgba(56, 189, 248, 0.36);
+        --amber: #fbbf24;
+        --amber-bg: rgba(251, 191, 36, 0.14);
+        --amber-bd: rgba(251, 191, 36, 0.38);
+        --red: #f87171;
+        --red-bg: rgba(248, 113, 113, 0.15);
+        --red-bd: rgba(248, 113, 113, 0.38);
+        --muted-bg: rgba(148, 163, 184, 0.13);
+        --muted-bd: rgba(148, 163, 184, 0.28);
+        --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+      }
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #11141a;
+      --surface: #181c24;
+      --surface-2: #1f2430;
+      --surface-hover: #262c3b;
+      --border: #2c3344;
+      --border-soft: #242a38;
+      --text: #f1f5f9;
+      --text-muted: #9aa5b8;
+      --primary: #3b9eff;
+      --primary-fg: #0b1220;
+      --green: #4ade80;
+      --green-bg: rgba(74, 222, 128, 0.14);
+      --green-bd: rgba(74, 222, 128, 0.36);
+      --blue: #38bdf8;
+      --blue-bg: rgba(56, 189, 248, 0.14);
+      --blue-bd: rgba(56, 189, 248, 0.36);
+      --amber: #fbbf24;
+      --amber-bg: rgba(251, 191, 36, 0.14);
+      --amber-bd: rgba(251, 191, 36, 0.38);
+      --red: #f87171;
+      --red-bg: rgba(248, 113, 113, 0.15);
+      --red-bd: rgba(248, 113, 113, 0.38);
+      --muted-bg: rgba(148, 163, 184, 0.13);
+      --muted-bd: rgba(148, 163, 184, 0.28);
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom));
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    @media (max-width: 480px) {
+      .field input, .field select, .field textarea { font-size: 16px; }
+    }
+
+    .app-shell {
+      max-width: 440px;
+      margin: 0 auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .brand-dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 7px;
+      background: var(--green-bg);
+      border: 1px solid var(--green-bd);
+      color: var(--green);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-weight: 700;
+      font-size: 14px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    button {
+      font-family: inherit;
+      font-size: 12px;
+      cursor: pointer;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 5px 8px;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+
+    button:hover {
+      background: var(--surface-hover);
+    }
+
+    button.btn-primary {
+      background: var(--primary);
+      color: var(--primary-fg);
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+
+    button.btn-primary:hover {
+      filter: brightness(1.06);
+    }
+
+    button.btn-active {
+      background: var(--blue-bg);
+      border-color: var(--blue-bd);
+      color: var(--blue);
+      font-weight: 600;
+    }
+
+    /* Subbar: Live clock + day mode + sim toggle */
+    .subbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 7px 12px;
+      border-bottom: 1px solid var(--border-soft);
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .clock-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .clock-now {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid var(--muted-bd);
+      background: var(--muted-bg);
+      color: var(--text-muted);
+    }
+
+    .pill-green { background: var(--green-bg); border-color: var(--green-bd); color: var(--green); }
+    .pill-blue  { background: var(--blue-bg);  border-color: var(--blue-bd);  color: var(--blue); }
+    .pill-amber { background: var(--amber-bg); border-color: var(--amber-bd); color: var(--amber); }
+    .pill-red   { background: var(--red-bg);   border-color: var(--red-bd);   color: var(--red); }
+
+    .day-switch {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .day-switch button {
+      border: none;
+      border-radius: 0;
+      padding: 3px 7px;
+      background: transparent;
+      color: var(--text-muted);
+    }
+
+    .day-switch button.active {
+      background: var(--primary);
+      color: var(--primary-fg);
+      font-weight: 600;
+    }
+
+    /* Main Content */
+    .body {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* Too-late train alert */
+    .missed-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 10px;
+      border-radius: 9px;
+      background: var(--amber-bg);
+      border: 1px solid var(--amber-bd);
+      color: var(--amber);
+      font-size: 12px;
+    }
+
+    .missed-banner strong {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Hero Countdown Card */
+    .hero-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface-2);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .hero-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .leave-block {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .section-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-weight: 600;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .dot-green { background: var(--green); }
+    .dot-blue  { background: var(--blue); }
+    .dot-amber { background: var(--amber); }
+
+    .big-timer {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 38px;
+      font-weight: 800;
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+    }
+
+    .big-timer.urgent { color: var(--red); }
+    .big-timer.soon   { color: var(--amber); }
+    .big-timer.calm   { color: var(--text); }
+
+    .leave-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .dep-box {
+      text-align: right;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 3px;
+    }
+
+    .dep-clock {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .dep-countdown {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* Transfer Verdict Panel */
+    .transfer-card {
+      border-radius: 10px;
+      padding: 10px 11px;
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .transfer-card.status-ok    { background: var(--green-bg); border-color: var(--green-bd); }
+    .transfer-card.status-tight { background: var(--amber-bg); border-color: var(--amber-bd); }
+    .transfer-card.status-wait  { background: var(--surface);  border-color: var(--border); }
+
+    .transfer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .transfer-main {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .transfer-title {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .transfer-blue-time {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--blue);
+    }
+
+    .transfer-note {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .better-tip {
+      margin-top: 2px;
+      padding: 5px 8px;
+      border-radius: 7px;
+      background: var(--blue-bg);
+      border: 1px solid var(--blue-bd);
+      color: var(--blue);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    /* Route Flow */
+    .route-flow {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 7px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border-soft);
+      background: var(--surface);
+      font-size: 12px;
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+
+    .route-node {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-weight: 600;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .route-arrow {
+      color: var(--text-muted);
+      font-size: 12px;
+    }
+
+    /* Upcoming List */
+    .list-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-muted);
+      padding: 0 2px;
+    }
+
+    .train-list {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      background: var(--surface);
+    }
+
+    .train-row {
+      width: 100%;
+      border: none;
+      border-bottom: 1px solid var(--border-soft);
+      border-radius: 0;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: transparent;
+      text-align: left;
+    }
+
+    .train-row:last-child { border-bottom: none; }
+
+    .train-row:hover { background: var(--surface-hover); }
+
+    .train-row.selected {
+      background: var(--blue-bg);
+    }
+
+    .train-row.missed {
+      opacity: 0.56;
+    }
+
+    .row-times {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .row-primary {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .row-secondary {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* Panels (Settings / Timetable / Simulator) */
+    .drawer {
+      border-top: 1px solid var(--border);
+      background: var(--surface-2);
+      padding: 12px;
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .drawer.open { display: flex; }
+
+    .drawer-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    .setting-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 12px;
+    }
+
+    .field label {
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .field input[type="number"],
+    .field input[type="time"],
+    .field select,
+    .field textarea {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      width: 100%;
+    }
+
+    .field textarea {
+      min-height: 70px;
+      resize: vertical;
+      line-height: 1.4;
+    }
+
+    .row-flex {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    /* Footer */
+    .footer {
+      padding: 8px 12px;
+      border-top: 1px solid var(--border-soft);
+      background: var(--surface-2);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-muted);
+      flex-wrap: wrap;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 14px;
+      transform: translateX(-50%);
+      background: var(--text);
+      color: var(--surface);
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+      z-index: 99;
+      max-width: 92vw;
+      text-align: center;
+    }
+
+    .toast.show { opacity: 1; }
+
+    /* Compact mode hides secondary sections */
+    .compact-mode .hide-in-compact { display: none !important; }
+    .compact-mode .app-shell { max-width: 380px; }
+    .compact-mode .big-timer { font-size: 32px; }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="app-shell" id="app-shell">
+    <!-- Top Header -->
+    <div class="header">
+      <div class="brand">
+        <span class="brand-dot">V11</span>
+        <span class="brand-title">淡海輕軌時刻時鐘</span>
+      </div>
+      <div class="header-actions">
+        <button id="btn-pip" type="button" title="讓時鐘浮在所有視窗最上層（使用瀏覽器內建子母畫面，免安裝）">📌 置頂</button>
+        <button id="btn-popup" type="button" title="彈出成獨立小視窗">🗗 小窗</button>
+        <button id="btn-compact" type="button" title="切換完整／精簡外觀">精簡</button>
+        <button id="btn-settings" type="button" title="調整步行與轉乘門檻、匯入時刻表">⚙</button>
+      </div>
+    </div>
+
+    <!-- Live Clock & Controls -->
+    <div class="subbar">
+      <div class="clock-group">
+        <span id="clock-now" class="clock-now">--:--:--</span>
+        <span id="sim-badge" class="pill pill-amber hidden">模擬中</span>
+        <span id="data-badge" class="pill">範例班表</span>
+      </div>
+      <div class="row-flex">
+        <div class="day-switch" role="group" aria-label="班表類型">
+          <button type="button" data-day="auto" class="active">自動</button>
+          <button type="button" data-day="weekday">平日</button>
+          <button type="button" data-day="weekend">假日</button>
+        </div>
+        <button id="btn-theme" type="button" title="切換深色／淺色主題">🌓</button>
+      </div>
+    </div>
+
+    <!-- Main Body -->
+    <div class="body">
+      <!-- Too-late immediate train hint -->
+      <div id="missed-banner" class="missed-banner hidden">
+        <span id="missed-text"></span>
+      </div>
+
+      <!-- Hero Countdown & V09 Transfer Panel -->
+      <div class="hero-card" id="hero-card">
+        <div class="hero-top">
+          <div class="leave-block">
+            <div class="section-label">
+              <span class="dot dot-green"></span>
+              <span id="leave-label">距離出發去 V11 崁頂</span>
+            </div>
+            <div id="leave-timer" class="big-timer calm">--:--</div>
+            <div id="leave-sub" class="leave-sub">步行緩衝 10 分 · 建議 --:-- 出門</div>
+          </div>
+          <div class="dep-box">
+            <div class="section-label">V11 發車（往紅樹林）</div>
+            <div id="v11-dep-time" class="dep-clock">--:--</div>
+            <div id="v11-dep-in" class="dep-countdown">剩 --:-- 發車</div>
+          </div>
+        </div>
+
+        <!-- V09 Blue Coast Line Verdict -->
+        <div id="transfer-card" class="transfer-card status-ok">
+          <div class="transfer-head">
+            <span class="section-label">
+              <span class="dot dot-blue"></span>
+              V09 濱海沙崙 轉 藍海線
+            </span>
+            <span id="transfer-badge" class="pill pill-green">✓ 可直接銜接</span>
+          </div>
+          <div class="transfer-main">
+            <span id="transfer-title" class="transfer-title">--</span>
+            <span id="transfer-blue-time" class="transfer-blue-time">藍海線 --:--</span>
+          </div>
+          <div id="transfer-note" class="transfer-note">--</div>
+          <div id="better-tip" class="better-tip hidden"></div>
+        </div>
+
+        <!-- Route Flow -->
+        <div class="route-flow hide-in-compact">
+          <span class="route-node">
+            <span class="pill pill-green">V11</span>
+            <span id="flow-v11">--:--</span>
+          </span>
+          <span id="flow-ride" class="route-arrow">─ 5分 ─▸</span>
+          <span class="route-node">
+            <span class="pill">V09 轉乘</span>
+            <span id="flow-v09">--:-- ⇄ --:--</span>
+          </span>
+          <span class="route-arrow">─ 藍海 ─▸</span>
+          <span class="route-node">
+            <span class="pill pill-blue">V26</span>
+          </span>
+        </div>
+      </div>
+
+      <!-- Upcoming Departures List -->
+      <div class="hide-in-compact">
+        <div class="list-header">
+          <span>後續 V11 班次（點擊可預覽轉乘）</span>
+          <span id="threshold-hint">直轉門檻：1–10 分</span>
+        </div>
+      </div>
+      <div id="train-list" class="train-list hide-in-compact"></div>
+    </div>
+
+    <!-- Settings & Timetable Drawer -->
+    <div id="settings-drawer" class="drawer">
+      <div class="drawer-title">
+        <span>⚙ 參數設定、時間模擬與班表匯入</span>
+        <button id="btn-close-settings" type="button">收合</button>
+      </div>
+
+      <!-- Parameters -->
+      <div class="setting-grid">
+        <div class="field">
+          <label for="inp-walk">建議提前出門（分）</label>
+          <input id="inp-walk" type="number" min="0" max="30" value="10" />
+        </div>
+        <div class="field">
+          <label for="inp-skip">剩不到幾分鎖定下班（分）</label>
+          <input id="inp-skip" type="number" min="0" max="20" value="5" />
+        </div>
+        <div class="field">
+          <label for="inp-max-wait">V09 可直轉上限（分）</label>
+          <input id="inp-max-wait" type="number" min="1" max="25" value="10" />
+        </div>
+        <div class="field">
+          <label for="inp-ride">V11 → V09 車程（分）</label>
+          <input id="inp-ride" type="number" min="3" max="8" value="5" />
+        </div>
+        <div class="field">
+          <label for="inp-min-wait">緊湊警示門檻（低於幾分）</label>
+          <input id="inp-min-wait" type="number" min="0" max="5" value="1" />
+        </div>
+      </div>
+
+      <!-- Time Simulator -->
+      <div class="field">
+        <label>時間測試模擬（方便隨時驗收尖峰／離峰效果）</label>
+        <div class="row-flex">
+          <input id="inp-sim-time" type="time" value="17:20" style="width: 112px;" />
+          <button id="btn-sim-start" type="button">套用模擬</button>
+          <button id="btn-sim-preset-am" type="button">早尖峰 07:12</button>
+          <button id="btn-sim-preset-pm" type="button">晚尖峰 17:25</button>
+          <button id="btn-sim-reset" type="button">回到即時</button>
+        </div>
+      </div>
+
+      <!-- Timetable Editor / Importer -->
+      <div class="field">
+        <label for="sel-edit-day">編輯／貼上官方時刻表（支援「07: 00 06 15」或「07:00 07:06」格式）</label>
+        <div class="row-flex">
+          <select id="sel-edit-day" style="width: auto;">
+            <option value="weekday">平日時刻表</option>
+            <option value="weekend">假日時刻表</option>
+          </select>
+          <span id="parse-status" style="color: var(--text-muted); font-size: 12px;"></span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="txt-v11">V11 崁頂站 發車時刻（往紅樹林）</label>
+        <textarea id="txt-v11" spellcheck="false"></textarea>
+      </div>
+      <div class="field">
+        <label for="txt-v09">V09 濱海沙崙站 藍海線發車時刻（往淡水漁人碼頭）</label>
+        <textarea id="txt-v09" spellcheck="false"></textarea>
+      </div>
+
+      <div class="row-flex">
+        <button id="btn-save-tt" type="button" class="btn-primary">套用並儲存班表</button>
+        <button id="btn-export-html" type="button" title="將目前設定與班表直接打包成新的單一 HTML 檔，換電腦也能直接用">💾 匯出新 HTML 檔</button>
+        <button id="btn-reset-tt" type="button">還原預設</button>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer hide-in-compact">
+      <span id="footer-status">純離線運作・無需連網</span>
+      <button id="btn-open-tt" type="button">📅 匯入官方班表</button>
+    </div>
+  </div>
+
+  <!-- Hidden elements for Video Picture-in-Picture fallback -->
+  <canvas id="pip-canvas" width="780" height="320" class="hidden"></canvas>
+  <video id="pip-video" autoplay muted playsinline class="hidden"></video>
+  <div id="toast" class="toast"></div>
+
+  <script>
+    // Capture clean initial HTML snapshot before DOM updates for self-contained export
+    const INITIAL_HTML_SNAPSHOT = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+
+    /*__DEFAULT_SETTINGS_START__*/
+    const EMBEDDED_DEFAULT_SETTINGS = {
+      walkMin: 10,
+      skipMin: 5,
+      rideMin: 5,
+      minSafeWaitMin: 1,
+      maxDirectWaitMin: 10,
+      dayMode: "auto",
+      theme: "auto",
+      compact: false
+    };
+    /*__DEFAULT_SETTINGS_END__*/
+
+    /*__TIMETABLE_DATA_START__*/
+    const EMBEDDED_TIMETABLES = {
+      isCustom: false,
+      weekday: {
+        // 範例班表（含參考尖峰節奏，06:00–23:54；請以新北捷運官網最新 V11 / V09 時刻表為準）
+        v11: [
+          "06:00","06:12","06:24","06:36","06:48","06:54",
+          "07:00","07:06","07:09","07:15","07:18","07:27","07:30","07:35","07:39","07:45","07:54",
+          "08:00","08:06","08:12","08:18","08:24","08:30","08:38","08:46","08:54",
+          "09:06","09:18","09:30","09:45",
+          "10:00","10:15","10:30","10:45",
+          "11:00","11:15","11:30","11:45",
+          "12:00","12:15","12:30","12:45",
+          "13:00","13:15","13:30","13:45",
+          "14:00","14:15","14:30","14:45",
+          "15:00","15:15","15:30","15:45",
+          "16:00","16:15","16:30","16:45",
+          "17:00","17:18","17:33","17:36","17:39","17:45","17:51","17:57",
+          "18:03","18:09","18:18","18:21","18:30","18:36","18:39","18:48","18:54",
+          "19:03","19:12","19:21","19:30","19:42","19:54",
+          "20:06","20:18","20:30","20:45",
+          "21:00","21:15","21:30","21:45",
+          "22:00","22:18","22:36","22:54",
+          "23:12","23:30","23:54"
+        ],
+        v09Blue: [
+          "06:07","06:18","06:33","06:48",
+          "07:03","07:15","07:27","07:39","07:51",
+          "08:03","08:15","08:27","08:39","08:54",
+          "09:09","09:24","09:39","09:54",
+          "10:12","10:27","10:42","10:57",
+          "11:12","11:27","11:42","11:57",
+          "12:12","12:27","12:42","12:57",
+          "13:12","13:27","13:42","13:57",
+          "14:12","14:27","14:42","14:57",
+          "15:12","15:27","15:42","15:57",
+          "16:12","16:27","16:42","16:57",
+          "17:09","17:21","17:33","17:45","17:57",
+          "18:09","18:21","18:33","18:45","18:57",
+          "19:10","19:24","19:39","19:54",
+          "20:12","20:27","20:42","20:57",
+          "21:12","21:27","21:42","21:57",
+          "22:15","22:33","22:51",
+          "23:12","23:32","23:55","24:08"
+        ]
+      },
+      weekend: {
+        v11: [
+          "06:00","06:20","06:40",
+          "07:00","07:18","07:36","07:54",
+          "08:12","08:30","08:48",
+          "09:05","09:20","09:35","09:50",
+          "10:05","10:20","10:35","10:50",
+          "11:05","11:20","11:35","11:50",
+          "12:05","12:20","12:35","12:50",
+          "13:05","13:20","13:35","13:50",
+          "14:05","14:20","14:35","14:50",
+          "15:05","15:20","15:35","15:50",
+          "16:05","16:20","16:35","16:50",
+          "17:05","17:20","17:35","17:50",
+          "18:05","18:20","18:35","18:50",
+          "19:05","19:20","19:35","19:50",
+          "20:05","20:20","20:35","20:50",
+          "21:05","21:20","21:35","21:50",
+          "22:08","22:26","22:44",
+          "23:05","23:28","23:52"
+        ],
+        v09Blue: [
+          "06:08","06:28","06:48",
+          "07:08","07:26","07:44",
+          "08:02","08:20","08:38","08:56",
+          "09:12","09:28","09:44",
+          "10:00","10:15","10:30","10:45",
+          "11:00","11:15","11:30","11:45",
+          "12:00","12:15","12:30","12:45",
+          "13:00","13:15","13:30","13:45",
+          "14:00","14:15","14:30","14:45",
+          "15:00","15:15","15:30","15:45",
+          "16:00","16:15","16:30","16:45",
+          "17:00","17:15","17:30","17:45",
+          "18:00","18:15","18:30","18:45",
+          "19:00","19:15","19:30","19:45",
+          "20:00","20:15","20:30","20:45",
+          "21:00","21:18","21:36","21:54",
+          "22:14","22:34","22:54",
+          "23:14","23:36","24:02"
+        ]
+      }
+    };
+    /*__TIMETABLE_DATA_END__*/
+
+    const STORAGE_SETTINGS_KEY = "danhai_lrt_clock_settings_v1";
+    const STORAGE_TT_KEY = "danhai_lrt_clock_timetables_v1";
+
+    // Safe localStorage wrapper (some restricted corporate file:// policies block storage)
+    const safeStorage = {
+      get(key) {
+        try { return JSON.parse(localStorage.getItem(key)); } catch (_) { return null; }
+      },
+      set(key, val) {
+        try { localStorage.setItem(key, JSON.stringify(val)); return true; } catch (_) { return false; }
+      },
+      remove(key) {
+        try { localStorage.removeItem(key); } catch (_) {}
+      }
+    };
+
+    let settings = Object.assign({}, EMBEDDED_DEFAULT_SETTINGS, safeStorage.get(STORAGE_SETTINGS_KEY) || {});
+    let timetables = safeStorage.get(STORAGE_TT_KEY) || JSON.parse(JSON.stringify(EMBEDDED_TIMETABLES));
+
+    // Simulation state: null means real-time system clock
+    let simAnchorMs = null;
+    let simStartSec = null;
+    let selectedTrainTime = null; // e.g., "17:33" or null for auto first catchable
+    let docPipWindow = null;
+    let videoPipActive = false;
+    let latestState = null;
+
+    // --- Time & Parsing Utilities ---
+    function parseTimeToSec(str) {
+      const m = /^(\d{1,2}):(\d{2})$/.exec(String(str).trim());
+      if (!m) return null;
+      const hh = Number(m[1]);
+      const mm = Number(m[2]);
+      if (hh < 0 || hh > 26 || mm < 0 || mm > 59) return null;
+      return hh * 3600 + mm * 60;
+    }
+
+    function fmtSecToHHMM(sec) {
+      const s = ((sec % 86400) + 86400) % 86400;
+      const hh = String(Math.floor(s / 3600)).padStart(2, "0");
+      const mm = String(Math.floor((s % 3600) / 60)).padStart(2, "0");
+      return `${hh}:${mm}`;
+    }
+
+    function fmtSecToHHMMSS(sec) {
+      const s = ((sec % 86400) + 86400) % 86400;
+      const hh = String(Math.floor(s / 3600)).padStart(2, "0");
+      const mm = String(Math.floor((s % 3600) / 60)).padStart(2, "0");
+      const ss = String(Math.floor(s % 60)).padStart(2, "0");
+      return `${hh}:${mm}:${ss}`;
+    }
+
+    function fmtCountdown(sec) {
+      const clamped = Math.max(0, Math.floor(sec));
+      const hh = Math.floor(clamped / 3600);
+      const mm = Math.floor((clamped % 3600) / 60);
+      const ss = clamped % 60;
+      if (hh > 0) {
+        return `${hh}:${String(mm).padStart(2, "0")}:${String(ss).padStart(2, "0")}`;
+      }
+      return `${String(mm).padStart(2, "0")}:${String(ss).padStart(2, "0")}`;
+    }
+
+    /**
+     * Parses either:
+     * 1) Explicit HH:MM tokens ("06:00, 06:15 06:30")
+     * 2) Hour-grouped lines from NTMetro PDF/ODT ("07: 00 06 09 15 18")
+     */
+    function parseTimetableText(text) {
+      const found = new Set();
+      const lines = String(text || "").split(/\r?\n/);
+
+      for (const rawLine of lines) {
+        const line = rawLine.trim();
+        if (!line) continue;
+
+        // Pattern A: Hour-row like "07: 00 06 09 15" or "07時 00 06 09"
+        const hourRow = /^(\d{1,2})\s*[:：時]\s+([\d\s,、;]+)$/.exec(line);
+        if (hourRow) {
+          const hh = Number(hourRow[1]);
+          if (hh >= 0 && hh <= 26) {
+            const mins = hourRow[2].match(/\d{1,2}/g) || [];
+            for (const mStr of mins) {
+              const mm = Number(mStr);
+              if (mm >= 0 && mm <= 59) {
+                found.add(`${String(hh).padStart(2, "0")}:${String(mm).padStart(2, "0")}`);
+              }
+            }
+            continue;
+          }
+        }
+
+        // Pattern B: Direct HH:MM occurrences anywhere in the line
+        const matches = line.match(/\b(\d{1,2})[:：](\d{2})\b/g) || [];
+        for (const token of matches) {
+          const norm = token.replace("：", ":");
+          const [hStr, mStr] = norm.split(":");
+          const hh = Number(hStr);
+          const mm = Number(mStr);
+          if (hh >= 0 && hh <= 26 && mm >= 0 && mm <= 59) {
+            found.add(`${String(hh).padStart(2, "0")}:${String(mm).padStart(2, "0")}`);
+          }
+        }
+      }
+
+      return Array.from(found).sort((a, b) => parseTimeToSec(a) - parseTimeToSec(b));
+    }
+
+    function formatTimetableForEditor(list) {
+      // Group cleanly by hour: "07: 00 06 09 15 ..."
+      const byHour = new Map();
+      for (const t of list) {
+        const [h, m] = t.split(":");
+        if (!byHour.has(h)) byHour.set(h, []);
+        byHour.get(h).push(m);
+      }
+      return Array.from(byHour.entries())
+        .map(([h, mins]) => `${h}: ${mins.join(" ")}`)
+        .join("\n");
+    }
+
+    function getCurrentClockSec() {
+      if (simAnchorMs !== null && simStartSec !== null) {
+        const elapsed = Math.floor((Date.now() - simAnchorMs) / 1000);
+        return (simStartSec + elapsed) % 86400;
+      }
+      const d = new Date();
+      return d.getHours() * 3600 + d.getMinutes() * 60 + d.getSeconds();
+    }
+
+    function getEffectiveDayType() {
+      if (settings.dayMode === "weekday" || settings.dayMode === "weekend") {
+        return settings.dayMode;
+      }
+      const day = new Date().getDay();
+      return (day === 0 || day === 6) ? "weekend" : "weekday";
+    }
+
+    function evaluateTransfer(depV11Str, v09BlueSecs) {
+      const depV11Sec = parseTimeToSec(depV11Str);
+      const arrV09Sec = depV11Sec + settings.rideMin * 60;
+
+      // Find first Blue Coast Line departure at or after V09 arrival
+      let blueIdx = v09BlueSecs.findIndex((s) => s >= arrV09Sec);
+      if (blueIdx === -1) {
+        return {
+          depV11Str,
+          depV11Sec,
+          arrV09Sec,
+          arrV09Str: fmtSecToHHMM(arrV09Sec),
+          depBlueSec: null,
+          depBlueStr: "末班已過",
+          backupBlueStr: null,
+          waitMin: null,
+          status: "wait",
+          badgeText: "今日藍海線末班已過",
+          headline: "V09 已無往藍海線班次",
+          note: "此班車僅可往紅樹林方向行駛。"
+        };
+      }
+
+      const depBlueSec = v09BlueSecs[blueIdx];
+      const depBlueStr = fmtSecToHHMM(depBlueSec);
+      const backupBlueStr = blueIdx + 1 < v09BlueSecs.length ? fmtSecToHHMM(v09BlueSecs[blueIdx + 1]) : null;
+      const waitMin = Math.round((depBlueSec - arrV09Sec) / 60);
+
+      let status = "wait";
+      let badgeText = `⏳ 需等 ${waitMin} 分`;
+      let headline = `需在 V09 等候 ${waitMin} 分鐘`;
+      let note = `超過設定門檻（${settings.maxDirectWaitMin} 分），抵 V09 後可看下一班是否更順。`;
+
+      if (waitMin < settings.minSafeWaitMin) {
+        status = "tight";
+        badgeText = waitMin === 0 ? "⚠ 同分抵達・恐趕不上" : `⚠ 僅差 ${waitMin} 分`;
+        headline = `銜接緊湊（僅 ${waitMin} 分空檔）`;
+        note = backupBlueStr
+          ? `平面路口若遇紅燈恐擦肩而過；若錯過，下班藍海線為 ${backupBlueStr}。`
+          : "平面路口若遇紅燈微延誤，可能趕不上此班藍海線。";
+      } else if (waitMin <= settings.maxDirectWaitMin) {
+        status = "ok";
+        badgeText = `✓ 可直轉・等 ${waitMin} 分`;
+        headline = `等 ${waitMin} 分鐘直轉藍海線`;
+        note = "V09 濱海沙崙為島式月台，下車走至對面月台即往淡水漁人碼頭。";
+      }
+
+      return {
+        depV11Str,
+        depV11Sec,
+        arrV09Sec,
+        arrV09Str: fmtSecToHHMM(arrV09Sec),
+        depBlueSec,
+        depBlueStr,
+        backupBlueStr,
+        waitMin,
+        status,
+        badgeText,
+        headline,
+        note
+      };
+    }
+
+    function computeState() {
+      const nowSec = getCurrentClockSec();
+      const dayType = getEffectiveDayType();
+      const table = timetables[dayType] || timetables.weekday;
+      const v09BlueSecs = table.v09Blue.map(parseTimeToSec).filter((x) => x !== null).sort((a, b) => a - b);
+
+      const walkSec = settings.walkMin * 60;
+      const skipSec = settings.skipMin * 60;
+      const upcomingAll = table.v11
+        .map((str) => evaluateTransfer(str, v09BlueSecs))
+        .filter((t) => t.depV11Sec > nowSec);
+
+      // Only skip and lock onto next train when < skipMin (default 5 min) remains
+      const tooLate = upcomingAll.filter((t) => (t.depV11Sec - nowSec) < skipSec);
+      const catchable = upcomingAll.filter((t) => (t.depV11Sec - nowSec) >= skipSec);
+
+      let hero = null;
+      if (catchable.length > 0) {
+        hero = catchable.find((t) => t.depV11Str === selectedTrainTime) || catchable[0];
+        if (!catchable.some((t) => t.depV11Str === selectedTrainTime)) {
+          selectedTrainTime = null;
+        }
+      } else if (tooLate.length > 0) {
+        hero = tooLate[0];
+      }
+
+      // Check if next catchable train gives a better Blue Coast transfer
+      let betterTip = null;
+      if (hero && hero.status === "wait" && catchable.length > 1) {
+        const heroIdx = catchable.findIndex((t) => t.depV11Str === hero.depV11Str);
+        if (heroIdx >= 0 && heroIdx + 1 < catchable.length) {
+          const nextT = catchable[heroIdx + 1];
+          if (nextT.depBlueSec && hero.depBlueSec && nextT.depBlueSec === hero.depBlueSec) {
+            betterTip = `💡 晚搭下班 ${nextT.depV11Str} 反而接同一班 ${nextT.depBlueStr} 藍海線，到 V09 只需等 ${nextT.waitMin} 分！`;
+          } else if (nextT.status === "ok" && nextT.waitMin !== null && hero.waitMin !== null && nextT.waitMin + 4 <= hero.waitMin) {
+            betterTip = `💡 下班 ${nextT.depV11Str} 到 V09 只需等 ${nextT.waitMin} 分（${nextT.depBlueStr} 藍海線），銜接更順。`;
+          }
+        }
+      }
+
+      const listPreview = [...tooLate.slice(-1), ...catchable.slice(0, 5)].slice(0, 5);
+      const firstTomorrow = table.v11[0] || "06:00";
+
+      return {
+        nowSec,
+        dayType,
+        walkSec,
+        skipSec,
+        tooLate,
+        catchable,
+        hero,
+        betterTip,
+        listPreview,
+        firstTomorrow
+      };
+    }
+
+    function describeHeroTimer(st) {
+      const h = st.hero;
+      const depInSec = h.depV11Sec - st.nowSec;
+      const leaveInSec = depInSec - st.walkSec;
+      const leaveClockStr = fmtSecToHHMM(h.depV11Sec - st.walkSec);
+
+      if (settings.walkMin === 0) {
+        return {
+          label: "距離 V11 崁頂發車",
+          pipLabel: "距離 V11 發車",
+          timer: fmtCountdown(depInSec),
+          urgency: depInSec <= 180 ? "soon" : "calm",
+          sub: `未設步行緩衝 · ${h.depV11Str} 發車`,
+          depSub: `剩 ${fmtCountdown(depInSec)} 發車`
+        };
+      }
+      if (depInSec < st.skipSec) {
+        return {
+          label: `⚠ 末班倒數・剩不到 ${settings.skipMin} 分`,
+          pipLabel: `⚠ 剩不到 ${settings.skipMin} 分`,
+          timer: fmtCountdown(depInSec),
+          urgency: "urgent",
+          sub: `距發車僅剩 ${fmtCountdown(depInSec)}（已低於 ${settings.skipMin} 分門檻）`,
+          depSub: `最後班次`
+        };
+      }
+      if (leaveInSec <= 0) {
+        // Between skipMin (5m) and walkMin (10m): brisk-walk catch-it window!
+        return {
+          label: "🏃 快步還趕得上！距 V11 發車",
+          pipLabel: "🏃 趕車！距 V11 發車",
+          timer: fmtCountdown(depInSec),
+          urgency: depInSec <= (st.skipSec + 120) ? "urgent" : "soon",
+          sub: `已過 ${settings.walkMin} 分緩衝 · 剩不到 ${settings.skipMin} 分改鎖下班`,
+          depSub: `快步出發可搭上`
+        };
+      }
+      return {
+        label: leaveInSec <= 60 ? "🏃 現在就該出門！" : leaveInSec <= 180 ? "🔔 準備出門去 V11" : "距離出門去 V11 崁頂",
+        pipLabel: leaveInSec <= 60 ? "🏃 現在就該出門" : leaveInSec <= 180 ? "🔔 準備出門去 V11" : `距離出門（走 ${settings.walkMin} 分）`,
+        timer: fmtCountdown(leaveInSec),
+        urgency: leaveInSec <= 60 ? "urgent" : leaveInSec <= 180 ? "soon" : "calm",
+        sub: `建議 ${leaveClockStr} 出門（抓走 ${settings.walkMin} 分）`,
+        depSub: `剩 ${fmtCountdown(depInSec)} 發車`
+      };
+    }
+
+    // --- Rendering ---
+    const $ = (id) => document.getElementById(id);
+
+    function showToast(msg) {
+      const el = $("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    function pillClassForStatus(status) {
+      if (status === "ok") return "pill pill-green";
+      if (status === "tight") return "pill pill-amber";
+      return "pill";
+    }
+
+    function applyThemeAndMode() {
+      document.documentElement.setAttribute("data-theme", settings.theme);
+      document.body.classList.toggle("compact-mode", !!settings.compact);
+      $("btn-compact").textContent = settings.compact ? "完整" : "精簡";
+      $("btn-compact").classList.toggle("btn-active", !!settings.compact);
+
+      document.querySelectorAll(".day-switch button").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.day === settings.dayMode);
+      });
+
+      $("data-badge").textContent = timetables.isCustom ? "已匯入班表" : "範例班表";
+      $("data-badge").className = timetables.isCustom ? "pill pill-blue" : "pill";
+      $("threshold-hint").textContent = `直轉門檻：${settings.minSafeWaitMin}–${settings.maxDirectWaitMin} 分`;
+    }
+
+    function render() {
+      const st = computeState();
+      latestState = st;
+
+      $("clock-now").textContent = fmtSecToHHMMSS(st.nowSec);
+      $("sim-badge").classList.toggle("hidden", simAnchorMs === null);
+
+      const dayLabel = st.dayType === "weekend" ? "假日班表" : "平日班表";
+      $("footer-status").textContent = `離線運作 · ${dayLabel} · 走 ${settings.walkMin} 分 / 剩 ${settings.skipMin} 分跳下班`;
+
+      // Too-late notice banner (< skipMin)
+      if (st.tooLate.length > 0 && st.catchable.length > 0) {
+        const soonestMissed = st.tooLate[st.tooLate.length - 1];
+        const rem = soonestMissed.depV11Sec - st.nowSec;
+        $("missed-banner").classList.remove("hidden");
+        $("missed-text").innerHTML = `⏭ 較早 <strong>${soonestMissed.depV11Str}</strong> 僅剩 <strong>${fmtCountdown(rem)}</strong>（剩不到 ${settings.skipMin} 分），已鎖定下班列車`;
+      } else {
+        $("missed-banner").classList.add("hidden");
+      }
+
+      if (!st.hero) {
+        $("leave-label").textContent = "今日營運已結束";
+        $("leave-timer").textContent = "已收班";
+        $("leave-timer").className = "big-timer calm";
+        $("leave-sub").textContent = `明早首班 V11 為 ${st.firstTomorrow}`;
+        $("v11-dep-time").textContent = st.firstTomorrow;
+        $("v11-dep-in").textContent = "明日首班";
+        $("transfer-card").className = "transfer-card status-wait";
+        $("transfer-badge").className = "pill";
+        $("transfer-badge").textContent = "休息中";
+        $("transfer-title").textContent = "今日已無 V11 班次";
+        $("transfer-blue-time").textContent = "--:--";
+        $("transfer-note").textContent = "可於設定區使用「時間模擬」測試平日或假日尖峰畫面。";
+        $("better-tip").classList.add("hidden");
+        $("flow-v11").textContent = "--:--";
+        $("flow-v09").textContent = "--:-- ⇄ --:--";
+        $("train-list").innerHTML = `<div style="padding:12px;text-align:center;color:var(--text-muted);">今日已無後續班次</div>`;
+      } else {
+        const h = st.hero;
+        const heroInfo = describeHeroTimer(st);
+
+        $("leave-label").textContent = heroInfo.label;
+        $("leave-timer").textContent = heroInfo.timer;
+        $("leave-timer").className = `big-timer ${heroInfo.urgency}`;
+        $("leave-sub").textContent = heroInfo.sub;
+
+        $("v11-dep-time").textContent = h.depV11Str;
+        $("v11-dep-in").textContent = heroInfo.depSub;
+
+        $("transfer-card").className = `transfer-card status-${h.status}`;
+        $("transfer-badge").className = pillClassForStatus(h.status);
+        $("transfer-badge").textContent = h.badgeText;
+        $("transfer-title").textContent = h.headline;
+        $("transfer-blue-time").textContent = `藍海線 ${h.depBlueStr}`;
+        $("transfer-note").textContent = h.note;
+
+        if (st.betterTip) {
+          $("better-tip").textContent = st.betterTip;
+          $("better-tip").classList.remove("hidden");
+        } else {
+          $("better-tip").classList.add("hidden");
+        }
+
+        $("flow-v11").textContent = h.depV11Str;
+        $("flow-ride").textContent = `─ ${settings.rideMin}分 ─▸`;
+        $("flow-v09").textContent = `${h.arrV09Str} ⇄ ${h.depBlueStr}`;
+
+        // Render list
+        $("train-list").innerHTML = st.listPreview.map((t) => {
+          const depIn = t.depV11Sec - st.nowSec;
+          const isMissed = depIn < st.skipSec;
+          const isHurry = !isMissed && depIn < st.walkSec;
+          const isSel = h.depV11Str === t.depV11Str;
+          const leaveAt = fmtSecToHHMM(t.depV11Sec - st.walkSec);
+          const tag = isMissed
+            ? `（剩不到 ${settings.skipMin} 分）`
+            : isHurry
+              ? ` · 🏃 快步趕車`
+              : ` · ${leaveAt} 出門`;
+          return `
+            <button type="button" class="train-row ${isSel ? "selected" : ""} ${isMissed ? "missed" : ""}" data-dep="${t.depV11Str}">
+              <div class="row-times">
+                <span class="row-primary">V11 ${t.depV11Str}${tag}</span>
+                <span class="row-secondary">抵 V09 ${t.arrV09Str} → 藍海線 ${t.depBlueStr}</span>
+              </div>
+              <span class="${pillClassForStatus(t.status)}">${t.badgeText}</span>
+            </button>
+          `;
+        }).join("");
+
+        document.querySelectorAll(".train-row").forEach((row) => {
+          row.addEventListener("click", () => {
+            const dep = row.dataset.dep;
+            const isCatchable = st.catchable.some((c) => c.depV11Str === dep);
+            if (!isCatchable) {
+              showToast(`此班剩不到 ${settings.skipMin} 分鐘，已自動鎖定下班列車`);
+              return;
+            }
+            selectedTrainTime = dep;
+            render();
+          });
+        });
+      }
+
+      // Sync active PiP windows if open
+      renderDocPiP(st);
+      if (videoPipActive) drawVideoPiPCanvas(st);
+    }
+
+    // --- Document PiP Renderer ---
+    function renderDocPiP(st) {
+      if (!docPipWindow || docPipWindow.closed) return;
+      const d = docPipWindow.document;
+      const root = d.getElementById("pip-root");
+      if (!root) return;
+
+      if (!st.hero) {
+        root.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <strong style="font-size:13px;">淡海輕軌 V11 時刻時鐘</strong>
+            <span style="font-family:var(--font-mono);font-size:12px;color:var(--text-muted);">${fmtSecToHHMMSS(st.nowSec)}</span>
+          </div>
+          <div style="font-size:16px;font-weight:700;">今日已收班（明早 ${st.firstTomorrow}）</div>
+        `;
+        return;
+      }
+
+      const h = st.hero;
+      const heroInfo = describeHeroTimer(st);
+
+      root.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:12px;color:var(--text-muted);">
+          <span style="font-weight:700;color:var(--text);">${heroInfo.pipLabel}</span>
+          <span style="font-family:var(--font-mono);">${fmtSecToHHMMSS(st.nowSec)}</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;">
+          <span class="big-timer ${heroInfo.urgency}" style="font-size:34px;">${heroInfo.timer}</span>
+          <span style="font-family:var(--font-mono);font-size:13px;font-weight:700;">V11 ${h.depV11Str} 發</span>
+        </div>
+        <div class="transfer-card status-${h.status}" style="padding:7px 9px;gap:3px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+            <span style="font-size:12px;font-weight:700;">V09 藍海線 ${h.depBlueStr}</span>
+            <span class="${pillClassForStatus(h.status)}">${h.badgeText}</span>
+          </div>
+          <div style="font-size:12px;color:var(--text-muted);">V09 ${h.arrV09Str} 到 ⇄ ${h.depBlueStr} 發</div>
+        </div>
+      `;
+    }
+
+    // --- Video PiP Canvas Fallback Renderer ---
+    function drawVideoPiPCanvas(st) {
+      const canvas = $("pip-canvas");
+      const ctx = canvas.getContext("2d");
+      const isDark = settings.theme === "dark" || (settings.theme === "auto" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+
+      const bg = isDark ? "#181c24" : "#ffffff";
+      const card = isDark ? "#1f2430" : "#f3f6fa";
+      const fg = isDark ? "#f1f5f9" : "#111827";
+      const muted = isDark ? "#9aa5b8" : "#5b6576";
+      const green = isDark ? "#4ade80" : "#15803d";
+      const amber = isDark ? "#fbbf24" : "#b45309";
+      const red = isDark ? "#f87171" : "#b91c1c";
+      const blue = isDark ? "#38bdf8" : "#0284c7";
+
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Header bar
+      ctx.fillStyle = muted;
+      ctx.font = "600 24px 'Segoe UI', 'Microsoft JhengHei UI', 'PingFang TC', sans-serif";
+      ctx.fillText("淡海輕軌 V11 → V09 藍海線", 28, 44);
+      ctx.font = "700 24px Consolas, monospace";
+      ctx.textAlign = "right";
+      ctx.fillText(fmtSecToHHMMSS(st.nowSec), canvas.width - 28, 44);
+      ctx.textAlign = "left";
+
+      if (!st.hero) {
+        ctx.fillStyle = fg;
+        ctx.font = "700 44px 'Segoe UI', 'Microsoft JhengHei UI', 'PingFang TC', sans-serif";
+        ctx.fillText(`今日已收班（首班 ${st.firstTomorrow}）`, 28, 170);
+        return;
+      }
+
+      const h = st.hero;
+      const heroInfo = describeHeroTimer(st);
+      const timerColor = heroInfo.urgency === "urgent" ? red : heroInfo.urgency === "soon" ? amber : fg;
+
+      ctx.fillStyle = muted;
+      ctx.font = "600 24px 'Segoe UI', 'Microsoft JhengHei UI', 'PingFang TC', sans-serif";
+      ctx.fillText(heroInfo.pipLabel, 28, 92);
+
+      ctx.fillStyle = timerColor;
+      ctx.font = "800 84px Consolas, monospace";
+      ctx.fillText(heroInfo.timer, 26, 178);
+
+      ctx.textAlign = "right";
+      ctx.fillStyle = fg;
+      ctx.font = "700 36px Consolas, monospace";
+      ctx.fillText(`V11 ${h.depV11Str} 發`, canvas.width - 28, 134);
+      ctx.fillStyle = muted;
+      ctx.font = "600 24px Consolas, monospace";
+      ctx.fillText(heroInfo.depSub, canvas.width - 28, 172);
+      ctx.textAlign = "left";
+
+      // Bottom transfer bar
+      ctx.fillStyle = card;
+      ctx.fillRect(24, 206, canvas.width - 48, 90);
+
+      const statusColor = h.status === "ok" ? green : h.status === "tight" ? amber : muted;
+      ctx.fillStyle = statusColor;
+      ctx.font = "700 30px 'Segoe UI', 'Microsoft JhengHei UI', 'PingFang TC', sans-serif";
+      ctx.fillText(h.badgeText, 42, 254);
+
+      ctx.fillStyle = blue;
+      ctx.textAlign = "right";
+      ctx.font = "700 30px Consolas, monospace";
+      ctx.fillText(`藍海線 ${h.depBlueStr}`, canvas.width - 42, 254);
+
+      ctx.textAlign = "left";
+      ctx.fillStyle = muted;
+      ctx.font = "500 21px 'Segoe UI', 'Microsoft JhengHei UI', 'PingFang TC', sans-serif";
+      ctx.fillText(`抵 V09 ${h.arrV09Str} → 轉往淡水漁人碼頭 V26`, 42, 284);
+    }
+
+    // --- Always-on-Top Trigger (3-Tier Fallback, incl. macOS Safari) ---
+    async function toggleAlwaysOnTop() {
+      const video = $("pip-video");
+
+      // Close existing PiP if open
+      if (docPipWindow && !docPipWindow.closed) {
+        docPipWindow.close();
+        docPipWindow = null;
+        $("btn-pip").classList.remove("btn-active");
+        showToast("已關閉最上層懸浮視窗");
+        return;
+      }
+      if (document.pictureInPictureElement) {
+        await document.exitPictureInPicture().catch(() => {});
+        videoPipActive = false;
+        $("btn-pip").classList.remove("btn-active");
+        showToast("已關閉最上層子母畫面");
+        return;
+      }
+      if (video.webkitPresentationMode === "picture-in-picture") {
+        video.webkitSetPresentationMode("inline");
+        videoPipActive = false;
+        $("btn-pip").classList.remove("btn-active");
+        showToast("已關閉最上層子母畫面");
+        return;
+      }
+
+      // Tier 1: Document Picture-in-Picture API (Windows/Mac Edge & Chrome 116+)
+      if ("documentPictureInPicture" in window) {
+        try {
+          const pipWin = await window.documentPictureInPicture.requestWindow({
+            width: 370,
+            height: 205
+          });
+          docPipWindow = pipWin;
+          pipWin.document.documentElement.setAttribute("data-theme", settings.theme);
+
+          const styleEl = pipWin.document.createElement("style");
+          styleEl.textContent = document.querySelector("style").textContent + "\nbody{padding:10px;background:var(--surface);}";
+          pipWin.document.head.appendChild(styleEl);
+
+          const root = pipWin.document.createElement("div");
+          root.id = "pip-root";
+          pipWin.document.body.appendChild(root);
+
+          pipWin.addEventListener("pagehide", () => {
+            docPipWindow = null;
+            $("btn-pip").classList.remove("btn-active");
+          });
+
+          $("btn-pip").classList.add("btn-active");
+          renderDocPiP(latestState || computeState());
+          showToast("📌 已開啟最上層懸浮視窗！");
+          return;
+        } catch (err) {
+          // Fall through cleanly to Tier 2
+        }
+      }
+
+      // Tier 2: Canvas -> Video Picture-in-Picture API (Chrome / Edge / macOS Safari)
+      try {
+        const canvas = $("pip-canvas");
+        const canStdPiP = !!(video.requestPictureInPicture && document.pictureInPictureEnabled);
+        const canSafariPiP = !!(video.webkitSupportsPresentationMode && video.webkitSupportsPresentationMode("picture-in-picture"));
+
+        if (canvas.captureStream && (canStdPiP || canSafariPiP)) {
+          drawVideoPiPCanvas(latestState || computeState());
+          if (!video.srcObject) {
+            video.srcObject = canvas.captureStream(2);
+          }
+          await video.play();
+          if (canStdPiP) {
+            await video.requestPictureInPicture();
+            video.addEventListener("leavepictureinpicture", () => {
+              videoPipActive = false;
+              $("btn-pip").classList.remove("btn-active");
+            }, { once: true });
+          } else {
+            video.webkitSetPresentationMode("picture-in-picture");
+            video.addEventListener("webkitpresentationmodechanged", () => {
+              if (video.webkitPresentationMode !== "picture-in-picture") {
+                videoPipActive = false;
+                $("btn-pip").classList.remove("btn-active");
+              }
+            });
+          }
+          videoPipActive = true;
+          $("btn-pip").classList.add("btn-active");
+          showToast("📌 已開啟最上層子母畫面！");
+          return;
+        }
+      } catch (err) {
+        // Fall through cleanly to Tier 3
+      }
+
+      // Tier 3: Popup window + helpful tip
+      openSmallPopup();
+      showToast("此瀏覽器限制本機置頂，已改開獨立小視窗（桌機可用 Edge/Chrome 或 Win+Ctrl+T）");
+    }
+
+    function openSmallPopup() {
+      const w = settings.compact ? 405 : 465;
+      const h = settings.compact ? 350 : 620;
+      const left = Math.max(20, window.screen.availWidth - w - 24);
+      const top = Math.max(20, window.screen.availHeight - h - 60);
+      const win = window.open(
+        location.href,
+        "danhai_lrt_clock_popup",
+        `popup=yes,width=${w},height=${h},left=${left},top=${top},resizable=yes,scrollbars=yes`
+      );
+      if (!win) {
+        showToast("瀏覽器封鎖了彈出視窗，請在網址列右側允許彈出視窗");
+      }
+    }
+
+    // --- Settings & Timetable Editor Binding ---
+    function syncSettingsInputs() {
+      $("inp-walk").value = settings.walkMin;
+      $("inp-skip").value = settings.skipMin;
+      $("inp-max-wait").value = settings.maxDirectWaitMin;
+      $("inp-ride").value = settings.rideMin;
+      $("inp-min-wait").value = settings.minSafeWaitMin;
+      loadEditorForSelectedDay();
+    }
+
+    function loadEditorForSelectedDay() {
+      const dayKey = $("sel-edit-day").value;
+      const table = timetables[dayKey];
+      $("txt-v11").value = formatTimetableForEditor(table.v11);
+      $("txt-v09").value = formatTimetableForEditor(table.v09Blue);
+      updateParseStatus();
+    }
+
+    function updateParseStatus() {
+      const v11Count = parseTimetableText($("txt-v11").value).length;
+      const v09Count = parseTimetableText($("txt-v09").value).length;
+      $("parse-status").textContent = `已解析：V11 ${v11Count} 班 / V09藍海 ${v09Count} 班`;
+    }
+
+    function saveSettings() {
+      settings.walkMin = Math.min(30, Math.max(0, Number($("inp-walk").value) || 0));
+      settings.skipMin = Math.min(20, Math.max(0, Number($("inp-skip").value) || 0));
+      settings.maxDirectWaitMin = Math.min(25, Math.max(1, Number($("inp-max-wait").value) || 10));
+      settings.rideMin = Math.min(8, Math.max(3, Number($("inp-ride").value) || 5));
+      settings.minSafeWaitMin = Math.min(5, Math.max(0, Number($("inp-min-wait").value) || 0));
+      safeStorage.set(STORAGE_SETTINGS_KEY, settings);
+      applyThemeAndMode();
+      render();
+    }
+
+    function exportUpdatedHtml() {
+      const settingsBlock =
+        "/*__DEFAULT_SETTINGS_START__*/\n    const EMBEDDED_DEFAULT_SETTINGS = " +
+        JSON.stringify(settings, null, 2) +
+        ";\n    /*__DEFAULT_SETTINGS_END__*/";
+
+      const ttBlock =
+        "/*__TIMETABLE_DATA_START__*/\n    const EMBEDDED_TIMETABLES = " +
+        JSON.stringify(timetables, null, 2) +
+        ";\n    /*__TIMETABLE_DATA_END__*/";
+
+      const updatedHtml = INITIAL_HTML_SNAPSHOT
+        .replace(/\/\*__DEFAULT_SETTINGS_START__\*\/[\s\S]*?\/\*__DEFAULT_SETTINGS_END__\*\//, () => settingsBlock)
+        .replace(/\/\*__TIMETABLE_DATA_START__\*\/[\s\S]*?\/\*__TIMETABLE_DATA_END__\*\//, () => ttBlock);
+
+      const blob = new Blob([updatedHtml], { type: "text/html;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "danhai-clock-custom.html";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast("已匯出含最新設定與班表的單檔 HTML！");
+    }
+
+    // --- Wire Event Listeners ---
+    $("btn-pip").addEventListener("click", toggleAlwaysOnTop);
+    $("btn-popup").addEventListener("click", openSmallPopup);
+
+    $("btn-compact").addEventListener("click", () => {
+      settings.compact = !settings.compact;
+      safeStorage.set(STORAGE_SETTINGS_KEY, settings);
+      applyThemeAndMode();
+    });
+
+    function toggleDrawer(forceOpen) {
+      const drawer = $("settings-drawer");
+      const willOpen = typeof forceOpen === "boolean" ? forceOpen : !drawer.classList.contains("open");
+      drawer.classList.toggle("open", willOpen);
+      $("btn-settings").classList.toggle("btn-active", willOpen);
+      if (willOpen) syncSettingsInputs();
+    }
+
+    $("btn-settings").addEventListener("click", () => toggleDrawer());
+    $("btn-open-tt").addEventListener("click", () => toggleDrawer(true));
+    $("btn-close-settings").addEventListener("click", () => toggleDrawer(false));
+
+    $("btn-theme").addEventListener("click", () => {
+      const order = ["auto", "dark", "light"];
+      settings.theme = order[(order.indexOf(settings.theme) + 1) % order.length];
+      safeStorage.set(STORAGE_SETTINGS_KEY, settings);
+      applyThemeAndMode();
+      if (docPipWindow && !docPipWindow.closed) {
+        docPipWindow.document.documentElement.setAttribute("data-theme", settings.theme);
+      }
+      const names = { auto: "跟隨系統", dark: "深色主題", light: "淺色主題" };
+      showToast(`主題：${names[settings.theme]}`);
+    });
+
+    document.querySelectorAll(".day-switch button").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        settings.dayMode = btn.dataset.day;
+        selectedTrainTime = null;
+        safeStorage.set(STORAGE_SETTINGS_KEY, settings);
+        applyThemeAndMode();
+        render();
+      });
+    });
+
+    ["inp-walk", "inp-skip", "inp-max-wait", "inp-ride", "inp-min-wait"].forEach((id) => {
+      $(id).addEventListener("change", saveSettings);
+    });
+
+    function startSimulation(hhmm) {
+      const sec = parseTimeToSec(hhmm);
+      if (sec === null) return;
+      simStartSec = sec;
+      simAnchorMs = Date.now();
+      selectedTrainTime = null;
+      $("inp-sim-time").value = hhmm;
+      render();
+      showToast(`已切換至模擬時間 ${hhmm}（會持續秒數前進）`);
+    }
+
+    $("btn-sim-start").addEventListener("click", () => startSimulation($("inp-sim-time").value));
+    $("btn-sim-preset-am").addEventListener("click", () => {
+      settings.dayMode = "weekday";
+      applyThemeAndMode();
+      startSimulation("07:12");
+    });
+    $("btn-sim-preset-pm").addEventListener("click", () => {
+      settings.dayMode = "weekday";
+      applyThemeAndMode();
+      startSimulation("17:25");
+    });
+    $("btn-sim-reset").addEventListener("click", () => {
+      simAnchorMs = null;
+      simStartSec = null;
+      selectedTrainTime = null;
+      render();
+      showToast("已恢復即時系統時間");
+    });
+
+    $("sel-edit-day").addEventListener("change", loadEditorForSelectedDay);
+    $("txt-v11").addEventListener("input", updateParseStatus);
+    $("txt-v09").addEventListener("input", updateParseStatus);
+
+    $("btn-save-tt").addEventListener("click", () => {
+      const dayKey = $("sel-edit-day").value;
+      const v11List = parseTimetableText($("txt-v11").value);
+      const v09List = parseTimetableText($("txt-v09").value);
+      if (v11List.length === 0 || v09List.length === 0) {
+        showToast("請確認 V11 與 V09 班表皆至少有一筆有效時間（例如 07:15）");
+        return;
+      }
+      timetables[dayKey] = { v11: v11List, v09Blue: v09List };
+      timetables.isCustom = true;
+      safeStorage.set(STORAGE_TT_KEY, timetables);
+      selectedTrainTime = null;
+      applyThemeAndMode();
+      render();
+      showToast(`已儲存${dayKey === "weekday" ? "平日" : "假日"}班表（V11 ${v11List.length} 班 / 藍海 ${v09List.length} 班）`);
+    });
+
+    $("btn-export-html").addEventListener("click", exportUpdatedHtml);
+
+    $("btn-reset-tt").addEventListener("click", () => {
+      safeStorage.remove(STORAGE_TT_KEY);
+      timetables = JSON.parse(JSON.stringify(EMBEDDED_TIMETABLES));
+      selectedTrainTime = null;
+      loadEditorForSelectedDay();
+      applyThemeAndMode();
+      render();
+      showToast("已還原預設範例班表");
+    });
+
+    // Boot
+    applyThemeAndMode();
+    render();
+    setInterval(render, 1000);
+  </script>
+</body>
+</html>
