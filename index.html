@@ -4,10 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="淡海輕軌" />
-  <meta name="theme-color" content="#0e1117" media="(prefers-color-scheme: dark)" />
-  <meta name="theme-color" content="#f2f4f8" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#161b24" media="(prefers-color-scheme: dark)" />
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
   <title>淡海輕軌通 — 全站即時時刻表</title>
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
@@ -116,16 +116,14 @@
       padding-bottom: max(20px, env(safe-area-inset-bottom));
     }
 
-    /* Sticky Top Navigation (Safe Area Aware for Dynamic Island / iPad Status Bar) */
+    /* Sticky Top Navigation (Solid Opaque Background to avoid iOS Safari blur/glaze glitch) */
     .topbar {
       position: sticky;
       top: 0;
       z-index: 30;
-      background: color-mix(in srgb, var(--surface) 88%, transparent);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
+      background: var(--surface);
       border-bottom: 1px solid var(--border-soft);
-      padding: max(10px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) 10px max(14px, env(safe-area-inset-left));
+      padding: max(12px, calc(env(safe-area-inset-top) + 6px)) max(14px, env(safe-area-inset-right)) 12px max(14px, env(safe-area-inset-left));
     }
 
     .topbar-inner {
@@ -1029,8 +1027,8 @@
         </div>
 
         <div class="btn-row">
-          <button id="btn-save-tt" type="button" class="action-btn primary">儲存官方班表</button>
-          <button id="btn-reset-tt" type="button" class="action-btn">還原預設範例</button>
+          <button id="btn-save-tt" type="button" class="action-btn primary">儲存自訂班表</button>
+          <button id="btn-reset-tt" type="button" class="action-btn">還原 115/10 官方班表</button>
         </div>
       </div>
     </div>
@@ -1038,7 +1036,7 @@
 
   <div id="toast" class="toast"></div>
 
-  <script src="./timetable-data.js"></script>
+  <script src="./timetable-data.js?v=202610"></script>
   <script>
     const STATIONS = window.DANHAI_DATA.stations;
     const TOTAL = window.DANHAI_DATA.totalTime;
@@ -1263,7 +1261,8 @@
             const arrV09Sec = t0 + (TOTAL.green - TOTAL.v09) * 60;
             const matchV09 = blueAtV09.find((b) => b >= arrV09Sec);
             if (matchV09 === undefined) return null;
-            const waitMin = Math.round((matchV09 - arrV09Sec) / 60);
+            const waitSec = matchV09 - arrV09Sec;
+            const waitMin = Math.floor(waitSec / 60);
             const arrV26Sec = matchV09 + (TOTAL.blue - TOTAL.v09) * 60;
             return {
               depSec,
@@ -1275,7 +1274,7 @@
                 arrV09Sec,
                 depNextSec: matchV09,
                 waitMin,
-                status: waitMin < 1 ? "tight" : waitMin <= settings.maxTransferWaitMin ? "ok" : "wait"
+                status: waitSec < 60 ? "tight" : waitMin <= settings.maxTransferWaitMin ? "ok" : "wait"
               }
             };
           })
@@ -1291,7 +1290,8 @@
             const arrV09Sec = t0 + (TOTAL.blue - TOTAL.v09) * 60;
             const matchV09 = greenAtV09.find((g) => g >= arrV09Sec);
             if (matchV09 === undefined) return null;
-            const waitMin = Math.round((matchV09 - arrV09Sec) / 60);
+            const waitSec = matchV09 - arrV09Sec;
+            const waitMin = Math.floor(waitSec / 60);
             const arrV11Sec = matchV09 + (TOTAL.green - TOTAL.v09) * 60;
             return {
               depSec,
@@ -1303,7 +1303,7 @@
                 arrV09Sec,
                 depNextSec: matchV09,
                 waitMin,
-                status: waitMin < 1 ? "tight" : waitMin <= settings.maxTransferWaitMin ? "ok" : "wait"
+                status: waitSec < 60 ? "tight" : waitMin <= settings.maxTransferWaitMin ? "ok" : "wait"
               }
             };
           })
@@ -1396,58 +1396,108 @@
       return { st, dayType, nowSec, cards, eta: { V01: etaV01, V11: etaV11, V26: etaV26 } };
     }
 
-    // --- GPS Geolocation ---
-    function requestGPS(userInitiated = false) {
+    // --- GPS Geolocation (Live Auto-Update + Resume Refresh) ---
+    let gpsWatchId = null;
+    let hiddenAtMs = null;
+    let manualOriginGpsId = null;
+
+    function applyGPSPosition(pos, { userInitiated = false, forceAuto = false } = {}) {
+      const { latitude, longitude } = pos.coords;
+      const dists = STATIONS.map((s) => ({
+        id: s.id,
+        distM: haversineMeters(latitude, longitude, s.lat, s.lng)
+      })).sort((a, b) => a.distM - b.distM);
+
+      gpsState.distances = Object.fromEntries(dists.map((d) => [d.id, d.distM]));
+      gpsState.nearest = dists[0];
+      gpsState.second = dists[1];
+      $("btn-locate").classList.remove("active");
+
+      if (dists[0].distM <= GPS_NEARBY_RADIUS_M) {
+        gpsState.status = "ok";
+        const movedToNewStation = selectionSource === "manual" &&
+          manualOriginGpsId &&
+          dists[0].id !== manualOriginGpsId &&
+          dists[0].distM <= 500;
+
+        if (userInitiated || forceAuto || selectionSource !== "manual" || movedToNewStation) {
+          const changed = currentStationId !== dists[0].id;
+          currentStationId = dists[0].id;
+          selectionSource = "gps";
+          manualOriginGpsId = null;
+          if (changed) cardSelectedIdx = {};
+          if (userInitiated) {
+            showToast(`已定位至最近車站：${dists[0].id} ${STATION_MAP[dists[0].id].name}（${fmtDist(dists[0].distM)}）`);
+          } else if (changed && movedToNewStation) {
+            showToast(`已自動更新為所在車站：${dists[0].id} ${STATION_MAP[dists[0].id].name}`);
+          }
+        }
+      } else {
+        gpsState.status = "far";
+        if (userInitiated) {
+          showToast(`目前距最近站 ${dists[0].id} 約 ${fmtDist(dists[0].distM)}，維持上次選站 ${currentStationId}`);
+        }
+      }
+      render();
+    }
+
+    function requestGPS(userInitiated = false, forceAuto = false) {
       if (!("geolocation" in navigator)) {
         gpsState.status = "unsupported";
         render();
         return;
       }
-      gpsState.status = "locating";
+      if (gpsState.status === "idle" || userInitiated) {
+        gpsState.status = "locating";
+      }
       $("btn-locate").classList.add("active");
       render();
 
       navigator.geolocation.getCurrentPosition(
-        (pos) => {
-          const { latitude, longitude } = pos.coords;
-          const dists = STATIONS.map((s) => ({
-            id: s.id,
-            distM: haversineMeters(latitude, longitude, s.lat, s.lng)
-          })).sort((a, b) => a.distM - b.distM);
-
-          gpsState.distances = Object.fromEntries(dists.map((d) => [d.id, d.distM]));
-          gpsState.nearest = dists[0];
-          gpsState.second = dists[1];
-          $("btn-locate").classList.remove("active");
-
-          if (dists[0].distM <= GPS_NEARBY_RADIUS_M) {
-            gpsState.status = "ok";
-            currentStationId = dists[0].id;
-            selectionSource = "gps";
-            cardSelectedIdx = {};
-            if (userInitiated) showToast(`已定位至最近車站：${dists[0].id} ${STATION_MAP[dists[0].id].name}（${fmtDist(dists[0].distM)}）`);
-          } else {
-            gpsState.status = "far";
-            if (userInitiated) {
-              showToast(`目前距最近站 ${dists[0].id} 約 ${fmtDist(dists[0].distM)}，維持上次選站 ${currentStationId}`);
-            }
-          }
-          render();
-        },
+        (pos) => applyGPSPosition(pos, { userInitiated, forceAuto }),
         () => {
           gpsState.status = "denied";
           $("btn-locate").classList.remove("active");
-          if (userInitiated) showToast("無法取得定位（需在 HTTPS 網址開啟並允許 Safari 定位權限）");
+          if (userInitiated) showToast("無法取得定位（請確認 Safari 定位權限已開啟）");
           render();
         },
-        { enableHighAccuracy: true, timeout: 8000, maximumAge: 15000 }
+        { enableHighAccuracy: true, timeout: 8000, maximumAge: 0 }
       );
+    }
+
+    function startLiveGPSWatch() {
+      if (!("geolocation" in navigator) || gpsWatchId !== null) return;
+      try {
+        gpsWatchId = navigator.geolocation.watchPosition(
+          (pos) => applyGPSPosition(pos, { userInitiated: false, forceAuto: false }),
+          () => {},
+          { enableHighAccuracy: true, timeout: 10000, maximumAge: 5000 }
+        );
+      } catch (_) {}
+    }
+
+    function stopLiveGPSWatch() {
+      if (gpsWatchId !== null && "geolocation" in navigator) {
+        navigator.geolocation.clearWatch(gpsWatchId);
+        gpsWatchId = null;
+      }
+    }
+
+    function handleAppResume() {
+      if (document.visibilityState && document.visibilityState !== "visible") return;
+      const awaySec = hiddenAtMs ? (Date.now() - hiddenAtMs) / 1000 : 999;
+      hiddenAtMs = null;
+      // Reopening after >= 25s away resumes automatic GPS station lock
+      const shouldForceAuto = awaySec >= 25;
+      requestGPS(false, shouldForceAuto);
+      startLiveGPSWatch();
     }
 
     function selectStationManually(stationId, silent = false) {
       if (!STATION_MAP[stationId]) return;
       currentStationId = stationId;
       selectionSource = "manual";
+      manualOriginGpsId = gpsState.nearest ? gpsState.nearest.id : null;
       cardSelectedIdx = {};
       storage.set(KEY_LAST_STATION, stationId);
       closeModals();
@@ -1568,8 +1618,9 @@
       // Clock & badges
       $("clock-now").textContent = fmtHHMMSS(nowSec);
       $("sim-badge").classList.toggle("hidden", simAnchorMs === null);
-      $("tt-badge").textContent = timetables.isCustom ? "已匯入官版" : "範例時刻表";
-      $("tt-badge").className = timetables.isCustom ? "pill pill-blue" : "pill";
+      const verLabel = window.DANHAI_DATA.timetableVersion || "官方班表";
+      $("tt-badge").textContent = timetables.isCustom ? "自訂班表" : verLabel;
+      $("tt-badge").className = "pill pill-blue";
       $("eta-day-label").textContent = dayType === "weekend" ? "假日班表" : "平日班表";
 
       // Nearby quick-switch bar
@@ -1803,8 +1854,20 @@
       timetables = JSON.parse(JSON.stringify(window.DANHAI_DATA.defaultTimetables));
       loadTtEditor();
       render();
-      showToast("已還原預設範例時刻表");
+      showToast("已還原新北捷運 115/10 官方時刻表");
     });
+
+    // Auto-refresh GPS whenever user returns to the PWA or switches back to Safari
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "hidden") {
+        hiddenAtMs = Date.now();
+        stopLiveGPSWatch();
+      } else {
+        handleAppResume();
+      }
+    });
+    window.addEventListener("pageshow", () => handleAppResume());
+    window.addEventListener("focus", () => handleAppResume());
 
     // Register Offline Service Worker when served over HTTPS or localhost
     if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
@@ -1813,7 +1876,8 @@
 
     // Boot
     render();
-    requestGPS(false);
+    requestGPS(false, true);
+    startLiveGPSWatch();
     setInterval(render, 1000);
   </script>
 </body>

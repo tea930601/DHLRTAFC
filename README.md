@@ -13,3 +13,18 @@
    - 鎖定 **V11 崁頂**出發倒數（預設建議提前 10 分鐘出門，剩不到 5 分鐘才自動改鎖定下一台）與 **V09 藍海線銜接判定**（預設 1–10 分鐘為可直轉）。
    - 支援 **📌 浮在最上層**（瀏覽器內建子母畫面）、**🗗 獨立小窗**、精簡模式與匯入官版班表後重新匯出單檔 HTML。
 
+---
+
+## 上傳 GitHub 並啟用 GitHub Pages 步驟
+
+1. 在 GitHub 建立一個新的公開（Public）Repository（例如 `danhai-lrt-clock`）。
+2. 點 **Add file → Upload files**，將解壓縮後的**所有檔案**直接拖曳上傳到根目錄並點 **Commit changes**。
+3. 進入該 Repository 的 **Settings → Pages**：
+   - **Source** 選擇 `Deploy from a branch`
+   - **Branch** 選擇 `main`、資料夾選 `/ (root)` → 按 **Save**。
+4. 等待約 1–2 分鐘，網址就會生效：
+   - **iOS / iPad PWA 首頁**：`https://<你的帳號>.github.io/<repo名稱>/`
+   - **桌面版線上開啟／下載**：`https://<你的帳號>.github.io/<repo名稱>/danhai-clock.html`
+5. 在 iPhone Pro / iPad 用 **Safari** 開啟首頁網址 → 點底部 **分享 → 加入主畫面** 即可像原生 App 使用。
+
+> **班表資料**：已內建新北捷運官網最新公告之 **115年10月正式平／假日時刻表**（由 V10／V28 實體支線反推校正，無支線錯標）。日後若改點，可直接在兩版介面右上角 `⚙` 貼上新班表更新。
