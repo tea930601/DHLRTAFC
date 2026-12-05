@@ -8,95 +8,111 @@
   <meta name="apple-mobile-web-app-title" content="淡海V11時鐘" />
   <title>淡海輕軌 V11 時刻時鐘（V09 藍海線銜接）</title>
   <style>
-    :root {
-      --bg: #f3f5f8;
-      --surface: #ffffff;
-      --surface-2: #f8fafc;
-      --surface-hover: #eef2f6;
-      --border: #dde3ec;
-      --border-soft: #e8edf4;
-      --text: #111827;
-      --text-muted: #5b6576;
-      --primary: #0f6cbd;
+:root {
+      color-scheme: light;
+      --bg: #eaf0eb;
+      --surface: #fcfcf7;
+      --surface-2: #f0f3ec;
+      --surface-hover: #e4ece3;
+      --border: #bfcfc3;
+      --border-soft: #d7dfd4;
+      --text: #18332c;
+      --text-muted: #52665b;
+      --primary: #215c49;
       --primary-fg: #ffffff;
-      --green: #15803d;
-      --green-bg: rgba(21, 128, 61, 0.11);
-      --green-bd: rgba(21, 128, 61, 0.32);
-      --blue: #0284c7;
-      --blue-bg: rgba(2, 132, 199, 0.11);
-      --blue-bd: rgba(2, 132, 199, 0.32);
-      --amber: #b45309;
-      --amber-bg: rgba(217, 119, 6, 0.13);
-      --amber-bd: rgba(217, 119, 6, 0.36);
-      --red: #b91c1c;
-      --red-bg: rgba(220, 38, 38, 0.11);
-      --red-bd: rgba(220, 38, 38, 0.34);
-      --muted-bg: rgba(100, 116, 139, 0.1);
-      --muted-bd: rgba(100, 116, 139, 0.26);
-      --shadow: 0 8px 28px rgba(15, 23, 42, 0.08);
-      --font-sans: "Segoe UI", "Microsoft JhengHei UI", "PingFang TC", "Noto Sans TC", -apple-system, sans-serif;
-      --font-mono: "Cascadia Mono", "Consolas", "SF Mono", ui-monospace, monospace;
+      --green: #27714e;
+      --green-bg: #e0efe2;
+      --green-bd: #91baa0;
+      --blue: #176581;
+      --blue-bg: #e0eef2;
+      --blue-bd: #95b9c4;
+      --red: #9e3732;
+      --red-bg: #f6e4de;
+      --red-bd: #d4a59a;
+      --amber: #87460e;
+      --amber-bg: #f7ead1;
+      --amber-bd: #c7aa73;
+      --muted-bg: #e8eee7;
+      --muted-bd: #bdcbbf;
+      --mast: #173c32;
+      --mast-text: #f1f6ea;
+      --mast-muted: #cfdfcf;
+      --mast-line: #618472;
     }
-
-    @media (prefers-color-scheme: dark) {
-      :root[data-theme="auto"] {
-        --bg: #11141a;
-        --surface: #181c24;
-        --surface-2: #1f2430;
-        --surface-hover: #262c3b;
-        --border: #2c3344;
-        --border-soft: #242a38;
-        --text: #f1f5f9;
-        --text-muted: #9aa5b8;
-        --primary: #3b9eff;
-        --primary-fg: #0b1220;
-        --green: #4ade80;
-        --green-bg: rgba(74, 222, 128, 0.14);
-        --green-bd: rgba(74, 222, 128, 0.36);
-        --blue: #38bdf8;
-        --blue-bg: rgba(56, 189, 248, 0.14);
-        --blue-bd: rgba(56, 189, 248, 0.36);
-        --amber: #fbbf24;
-        --amber-bg: rgba(251, 191, 36, 0.14);
-        --amber-bd: rgba(251, 191, 36, 0.38);
-        --red: #f87171;
-        --red-bg: rgba(248, 113, 113, 0.15);
-        --red-bd: rgba(248, 113, 113, 0.38);
-        --muted-bg: rgba(148, 163, 184, 0.13);
-        --muted-bd: rgba(148, 163, 184, 0.28);
-        --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
-      }
-    }
-
     :root[data-theme="dark"] {
-      --bg: #11141a;
-      --surface: #181c24;
-      --surface-2: #1f2430;
-      --surface-hover: #262c3b;
-      --border: #2c3344;
-      --border-soft: #242a38;
-      --text: #f1f5f9;
-      --text-muted: #9aa5b8;
-      --primary: #3b9eff;
-      --primary-fg: #0b1220;
-      --green: #4ade80;
-      --green-bg: rgba(74, 222, 128, 0.14);
-      --green-bd: rgba(74, 222, 128, 0.36);
-      --blue: #38bdf8;
-      --blue-bg: rgba(56, 189, 248, 0.14);
-      --blue-bd: rgba(56, 189, 248, 0.36);
-      --amber: #fbbf24;
-      --amber-bg: rgba(251, 191, 36, 0.14);
-      --amber-bd: rgba(251, 191, 36, 0.38);
-      --red: #f87171;
-      --red-bg: rgba(248, 113, 113, 0.15);
-      --red-bd: rgba(248, 113, 113, 0.38);
-      --muted-bg: rgba(148, 163, 184, 0.13);
-      --muted-bd: rgba(148, 163, 184, 0.28);
-      --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+      color-scheme: dark;
+      --bg: #101815;
+      --surface: #18231e;
+      --surface-2: #1e2d25;
+      --surface-hover: #293c30;
+      --border: #475b4d;
+      --border-soft: #35473b;
+      --text: #ecf1e6;
+      --text-muted: #afc1b0;
+      --primary: #a1d5ad;
+      --primary-fg: #10271a;
+      --green: #9acfa7;
+      --green-bg: #263d2e;
+      --green-bd: #516e58;
+      --blue: #8fc6d4;
+      --blue-bg: #223b40;
+      --blue-bd: #506f73;
+      --red: #f4a797;
+      --red-bg: #3e2c28;
+      --red-bd: #84635b;
+      --amber: #e7bd7b;
+      --amber-bg: #3c3323;
+      --amber-bd: #807058;
+      --muted-bg: #2d3930;
+      --muted-bd: #526455;
+      --mast: #122920;
+      --mast-text: #e8efdf;
+      --mast-muted: #b4c8b6;
+      --mast-line: #506d58;
+    }
+    @media (prefers-color-scheme: dark) {
+    :root[data-theme="auto"] {
+      color-scheme: dark;
+      --bg: #101815;
+      --surface: #18231e;
+      --surface-2: #1e2d25;
+      --surface-hover: #293c30;
+      --border: #475b4d;
+      --border-soft: #35473b;
+      --text: #ecf1e6;
+      --text-muted: #afc1b0;
+      --primary: #a1d5ad;
+      --primary-fg: #10271a;
+      --green: #9acfa7;
+      --green-bg: #263d2e;
+      --green-bd: #516e58;
+      --blue: #8fc6d4;
+      --blue-bg: #223b40;
+      --blue-bd: #506f73;
+      --red: #f4a797;
+      --red-bg: #3e2c28;
+      --red-bd: #84635b;
+      --amber: #e7bd7b;
+      --amber-bg: #3c3323;
+      --amber-bd: #807058;
+      --muted-bg: #2d3930;
+      --muted-bd: #526455;
+      --mast: #122920;
+      --mast-text: #e8efdf;
+      --mast-muted: #b4c8b6;
+      --mast-line: #506d58;
+    }
     }
 
-    * { box-sizing: border-box; }
+    :root {
+      --font-sans: -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei UI", "Segoe UI", sans-serif;
+      --font-mono: "Helvetica Neue", -apple-system, "Segoe UI", "PingFang TC", "Microsoft JhengHei UI", sans-serif;
+      --shadow: 0 2px 12px #10251c0d;
+    }
+    :focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+    select, button { font: inherit; cursor: pointer; }
+    .theme-select { color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 5px; padding: 5px; }
+        * { box-sizing: border-box; }
 
     body {
       margin: 0;
@@ -646,6 +662,56 @@
     .compact-mode .big-timer { font-size: 32px; }
 
     .hidden { display: none !important; }
+    body {font-variant-numeric:tabular-nums;padding:max(12px,env(safe-area-inset-top)) 10px max(12px,env(safe-area-inset-bottom))}
+    .app-shell {max-width:480px;border-radius:9px}
+    .header {background:var(--mast);color:var(--mast-text);border:0;padding:14px 16px;flex-wrap:wrap}
+    .brand {gap:9px}
+    .brand-dot {border:1px solid var(--mast-muted);background:transparent;color:var(--mast-muted);width:auto;height:auto;padding:3px 5px;border-radius:4px}
+    .brand-title {font-size:17px;letter-spacing:.01em}
+    .header-actions {gap:2px}
+    .header-actions button {background:transparent;color:var(--mast-text);border:0;padding:6px;min-height:32px}
+    .header-actions .btn-active {box-shadow:inset 0 -2px var(--mast-muted)}
+    .header-actions button:hover {background:#ffffff16}
+    .header :focus-visible {outline-color:var(--mast-muted)}
+    .subbar {padding:8px 16px}
+    .day-switch {border-radius:5px}
+    .theme-select {font-size:12px;min-height:32px}
+    .body {padding:0 16px 13px;gap:0}
+    .hero-card {padding:0;border:0;border-radius:0;background:transparent;gap:0}
+    .hero-top {padding:22px 0 17px;align-items:flex-end;border-bottom:1px solid var(--border)}
+    .big-timer {font-size:clamp(47px,10vw,62px);font-weight:550;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+    .section-label {font-size:13px}
+    .dep-clock {font-size:25px;font-weight:600;line-height:1.15}
+    .dep-box {max-width:43%}
+    .leave-sub,.dep-countdown {font-family:var(--font-sans);font-size:12px}
+    .transfer-card,.transfer-card.status-ok,.transfer-card.status-wait,.transfer-card.status-tight {padding:14px 0;border:0;border-bottom:1px solid var(--border);border-radius:0;background:transparent;gap:4px}
+    .transfer-main {display:block;font-size:19px;line-height:1.45;font-weight:600}
+    .transfer-note:empty {display:none}
+    .transfer-note {color:var(--text-muted)}
+    .transfer-card.status-tight .transfer-note {color:var(--amber)}
+    .pill,.pill-blue,.pill-green,.pill-amber {border:0;background:transparent;border-radius:0;padding:0}
+    .pill-amber {color:var(--amber)}
+    .transfer-head .section-label {color:var(--text)}
+    .list-header {margin:15px 0 6px;color:var(--text-muted);gap:10px}
+    .train-list {border:0;border-radius:0}
+    .train-row {padding:9px 7px;flex-wrap:wrap;min-height:44px}
+    .train-row.selected {background:var(--surface-2);box-shadow:inset 2px 0 var(--green)}
+    .row-primary {font:600 20px var(--font-mono);font-variant-numeric:tabular-nums}
+    .row-primary small {font:500 12px var(--font-sans);color:var(--text-muted);margin-left:5px}
+    .row-secondary {font-family:var(--font-sans)}
+    .footer {padding:9px 16px}
+    .missed-banner {margin:10px 0 0}
+    .better-tip {border:0;border-left:2px solid var(--blue);border-radius:0;background:var(--surface-2)}
+    .compact-mode .big-timer {font-size:44px}
+    .compact-mode .hero-top {padding:12px 0}
+    .compact-mode .transfer-card {padding:10px 0;border-bottom:0}
+    .compact-mode .body {padding-bottom:0}
+    @media(max-width:390px) {
+      .header,.subbar {padding-left:10px;padding-right:10px}
+      .body {padding-left:12px;padding-right:12px}
+      .header {gap:3px}.brand-title {font-size:15px}
+      .header-actions button {padding:5px}
+    }
   </style>
 </head>
 <body>
@@ -654,13 +720,13 @@
     <div class="header">
       <div class="brand">
         <span class="brand-dot">V11</span>
-        <span class="brand-title">淡海輕軌時刻時鐘</span>
+        <span class="brand-title">崁頂出門時鐘</span>
       </div>
       <div class="header-actions">
-        <button id="btn-pip" type="button" title="讓時鐘浮在所有視窗最上層（使用瀏覽器內建子母畫面，免安裝）">📌 置頂</button>
-        <button id="btn-popup" type="button" title="彈出成獨立小視窗">🗗 小窗</button>
+        <button id="btn-pip" type="button" title="讓時鐘浮在所有視窗最上層（使用瀏覽器內建子母畫面，免安裝）">置頂</button>
+        <button id="btn-popup" type="button" title="彈出成獨立小視窗">小窗</button>
         <button id="btn-compact" type="button" title="切換完整／精簡外觀">精簡</button>
-        <button id="btn-settings" type="button" title="調整步行與轉乘門檻、匯入時刻表">⚙</button>
+        <button id="btn-settings" type="button" title="調整步行與轉乘門檻、匯入時刻表">設定</button>
       </div>
     </div>
 
@@ -677,7 +743,7 @@
           <button type="button" data-day="weekday">平日</button>
           <button type="button" data-day="weekend">假日</button>
         </div>
-        <button id="btn-theme" type="button" title="切換深色／淺色主題">🌓</button>
+        <select id="theme-select" class="theme-select" aria-label="外觀模式" title="外觀模式"><option value="auto">跟隨系統</option><option value="light">日間</option><option value="dark">夜間</option></select>
       </div>
     </div>
 
@@ -693,14 +759,14 @@
         <div class="hero-top">
           <div class="leave-block">
             <div class="section-label">
-              <span class="dot dot-green"></span>
+
               <span id="leave-label">距離出發去 V11 崁頂</span>
             </div>
             <div id="leave-timer" class="big-timer calm">--:--</div>
             <div id="leave-sub" class="leave-sub">步行緩衝 10 分 · 建議 --:-- 出門</div>
           </div>
           <div class="dep-box">
-            <div class="section-label">V11 上行發車（往紅樹林）</div>
+            <div class="section-label">崁頂發車 · 往紅樹林</div>
             <div id="v11-dep-time" class="dep-clock">--:--</div>
             <div id="v11-dep-in" class="dep-countdown">剩 --:-- 發車</div>
           </div>
@@ -711,40 +777,21 @@
           <div class="transfer-head">
             <span class="section-label">
               <span class="dot dot-blue"></span>
-              V09 濱海沙崙 轉 藍海線
+              V09 濱海沙崙 · 轉藍海線
             </span>
-            <span id="transfer-badge" class="pill pill-green">✓ 可直接銜接</span>
+            <span id="transfer-badge" class="pill"></span>
           </div>
-          <div class="transfer-main">
-            <span id="transfer-title" class="transfer-title">--</span>
-            <span id="transfer-blue-time" class="transfer-blue-time">藍海線 --:--</span>
-          </div>
-          <div id="transfer-note" class="transfer-note">--</div>
+          <div id="transfer-title" class="transfer-main"></div>
+          <div id="transfer-note" class="transfer-note"></div>
           <div id="better-tip" class="better-tip hidden"></div>
         </div>
 
-        <!-- Route Flow -->
-        <div class="route-flow hide-in-compact">
-          <span class="route-node">
-            <span class="pill pill-green">V11</span>
-            <span id="flow-v11">--:--</span>
-          </span>
-          <span id="flow-ride" class="route-arrow">─ 5分 ─▸</span>
-          <span class="route-node">
-            <span class="pill">V09 轉乘</span>
-            <span id="flow-v09">--:-- ⇄ --:--</span>
-          </span>
-          <span class="route-arrow">─ 藍海 ─▸</span>
-          <span class="route-node">
-            <span class="pill pill-blue">V26</span>
-          </span>
-        </div>
       </div>
 
       <!-- Upcoming Departures List -->
       <div class="hide-in-compact">
         <div class="list-header">
-          <span>後續 V11 班次（點擊可預覽轉乘）</span>
+          <span>班次與轉乘</span>
           <span id="threshold-hint">直轉門檻：1–10 分</span>
         </div>
       </div>
@@ -754,7 +801,7 @@
     <!-- Settings & Timetable Drawer -->
     <div id="settings-drawer" class="drawer">
       <div class="drawer-title">
-        <span>⚙ 參數設定、時間模擬與班表匯入</span>
+        <span>設定與班表</span>
         <button id="btn-close-settings" type="button">收合</button>
       </div>
 
@@ -765,7 +812,7 @@
           <input id="inp-walk" type="number" min="0" max="30" value="10" />
         </div>
         <div class="field">
-          <label for="inp-skip">剩不到幾分鎖定下班（分）</label>
+          <label for="inp-skip">剩不到幾分鎖定下一班（分）</label>
           <input id="inp-skip" type="number" min="0" max="20" value="5" />
         </div>
         <div class="field">
@@ -817,7 +864,7 @@
 
       <div class="row-flex">
         <button id="btn-save-tt" type="button" class="btn-primary">套用並儲存班表</button>
-        <button id="btn-export-html" type="button" title="將目前設定與班表直接打包成新的單一 HTML 檔，換電腦也能直接用">💾 匯出新 HTML 檔</button>
+        <button id="btn-export-html" type="button" title="將目前設定與班表直接打包成新的單一 HTML 檔，換電腦也能直接用">匯出單檔 HTML</button>
         <button id="btn-reset-tt" type="button">還原預設</button>
       </div>
     </div>
@@ -825,7 +872,7 @@
     <!-- Footer -->
     <div class="footer hide-in-compact">
       <span id="footer-status">純離線運作・無需連網</span>
-      <button id="btn-open-tt" type="button">📅 匯入官方班表</button>
+      <button id="btn-open-tt" type="button">編輯班表</button>
     </div>
   </div>
 
@@ -1310,8 +1357,8 @@
 };
     /*__TIMETABLE_DATA_END__*/
 
-    const STORAGE_SETTINGS_KEY = "danhai_lrt_clock_settings_v1";
-    const STORAGE_TT_KEY = "danhai_lrt_clock_timetables_v1";
+    const STORAGE_SETTINGS_KEY = "danhai_trial_clock_settings_v1";
+    const STORAGE_TT_KEY = "danhai_trial_clock_timetables_v1";
 
     // Safe localStorage wrapper (some restricted corporate file:// policies block storage)
     const safeStorage = {
@@ -1326,8 +1373,8 @@
       }
     };
 
-    let settings = Object.assign({}, EMBEDDED_DEFAULT_SETTINGS, safeStorage.get(STORAGE_SETTINGS_KEY) || {});
-    let timetables = safeStorage.get(STORAGE_TT_KEY) || JSON.parse(JSON.stringify(EMBEDDED_TIMETABLES));
+    let settings = Object.assign({}, EMBEDDED_DEFAULT_SETTINGS, safeStorage.get(STORAGE_SETTINGS_KEY) || safeStorage.get("danhai_lrt_clock_settings_v1") || {});
+    let timetables = safeStorage.get(STORAGE_TT_KEY) || safeStorage.get("danhai_lrt_clock_timetables_v1") || JSON.parse(JSON.stringify(EMBEDDED_TIMETABLES));
 
     // Simulation state: null means real-time system clock
     let simAnchorMs = null;
@@ -1479,20 +1526,20 @@
       const waitMin = Math.floor(waitSec / 60);
 
       let status = "wait";
-      let badgeText = `⏳ 需等 ${waitMin} 分`;
+      let badgeText = `需等 ${waitMin} 分`;
       let headline = `需在 V09 等候 ${waitMin} 分鐘`;
       let note = `超過設定門檻（${settings.maxDirectWaitMin} 分），抵 V09 後可看下一班是否更順。`;
 
       if (waitSec < settings.minSafeWaitMin * 60) {
         status = "tight";
-        badgeText = waitMin === 0 ? "⚠ 同分抵達・恐趕不上" : `⚠ 僅差 ${waitMin} 分`;
+        badgeText = waitMin === 0 ? "同分轉乘" : `轉乘僅 ${waitMin} 分`;
         headline = `銜接緊湊（僅 ${waitMin} 分空檔）`;
         note = backupBlueStr
-          ? `平面路口若遇紅燈恐擦肩而過；若錯過，下班藍海線為 ${backupBlueStr}。`
+          ? `平面路口若遇紅燈恐擦肩而過；若錯過，下一班藍海線為 ${backupBlueStr}。`
           : "平面路口若遇紅燈微延誤，可能趕不上此班藍海線。";
       } else if (waitMin <= settings.maxDirectWaitMin) {
         status = "ok";
-        badgeText = `✓ 可直轉・等 ${waitMin} 分`;
+        badgeText = `等 ${waitMin} 分`;
         headline = `等 ${waitMin} 分鐘直轉藍海線`;
         note = "V09 濱海沙崙為島式月台，下車走至對面月台即往淡水漁人碼頭。";
       }
@@ -1546,9 +1593,9 @@
         if (heroIdx >= 0 && heroIdx + 1 < catchable.length) {
           const nextT = catchable[heroIdx + 1];
           if (nextT.depBlueSec && hero.depBlueSec && nextT.depBlueSec === hero.depBlueSec) {
-            betterTip = `💡 晚搭下班 ${nextT.depV11Str} 反而接同一班 ${nextT.depBlueStr} 藍海線，到 V09 只需等 ${nextT.waitMin} 分！`;
+            betterTip = `改搭 ${nextT.depV11Str} 反而接同一班 ${nextT.depBlueStr} 藍海線，到 V09 只需等 ${nextT.waitMin} 分！`;
           } else if (nextT.status === "ok" && nextT.waitMin !== null && hero.waitMin !== null && nextT.waitMin + 4 <= hero.waitMin) {
-            betterTip = `💡 下班 ${nextT.depV11Str} 到 V09 只需等 ${nextT.waitMin} 分（${nextT.depBlueStr} 藍海線），銜接更順。`;
+            betterTip = `下一班 ${nextT.depV11Str} 到 V09 只需等 ${nextT.waitMin} 分（${nextT.depBlueStr} 藍海線），銜接更順。`;
           }
         }
       }
@@ -1588,8 +1635,8 @@
       }
       if (depInSec < st.skipSec) {
         return {
-          label: `⚠ 末班倒數・剩不到 ${settings.skipMin} 分`,
-          pipLabel: `⚠ 剩不到 ${settings.skipMin} 分`,
+          label: `末班發車 · 剩不到 ${settings.skipMin} 分`,
+          pipLabel: `末班剩不到 ${settings.skipMin} 分`,
           timer: fmtCountdown(depInSec),
           urgency: "urgent",
           sub: `距發車僅剩 ${fmtCountdown(depInSec)}（已低於 ${settings.skipMin} 分門檻）`,
@@ -1599,20 +1646,20 @@
       if (leaveInSec <= 0) {
         // Between skipMin (5m) and walkMin (10m): brisk-walk catch-it window!
         return {
-          label: "🏃 快步還趕得上！距 V11 發車",
-          pipLabel: "🏃 趕車！距 V11 發車",
+          label: "距列車發車",
+          pipLabel: "距列車發車",
           timer: fmtCountdown(depInSec),
           urgency: depInSec <= (st.skipSec + 120) ? "urgent" : "soon",
-          sub: `已過 ${settings.walkMin} 分緩衝 · 剩不到 ${settings.skipMin} 分改鎖下班`,
-          depSub: `快步出發可搭上`
+          sub: `步行預留 ${settings.walkMin} 分 · 建議 ${leaveClockStr} 出門`,
+          depSub: `已過建議出門時間`
         };
       }
       return {
-        label: leaveInSec <= 60 ? "🏃 現在就該出門！" : leaveInSec <= 180 ? "🔔 準備出門去 V11" : "距離出門去 V11 崁頂",
-        pipLabel: leaveInSec <= 60 ? "🏃 現在就該出門" : leaveInSec <= 180 ? "🔔 準備出門去 V11" : `距離出門（走 ${settings.walkMin} 分）`,
+        label: "距建議出門",
+        pipLabel: leaveInSec <= 60 ? "距建議出門" : leaveInSec <= 180 ? "距建議出門" : `距離出門（走 ${settings.walkMin} 分）`,
         timer: fmtCountdown(leaveInSec),
         urgency: leaveInSec <= 60 ? "urgent" : leaveInSec <= 180 ? "soon" : "calm",
-        sub: `建議 ${leaveClockStr} 出門（抓走 ${settings.walkMin} 分）`,
+        sub: `建議 ${leaveClockStr} 出門 · 步行 ${settings.walkMin} 分`,
         depSub: `剩 ${fmtCountdown(depInSec)} 發車`
       };
     }
@@ -1636,6 +1683,7 @@
 
     function applyThemeAndMode() {
       document.documentElement.setAttribute("data-theme", settings.theme);
+      $("theme-select").value = settings.theme;
       document.body.classList.toggle("compact-mode", !!settings.compact);
       $("btn-compact").textContent = settings.compact ? "完整" : "精簡";
       $("btn-compact").classList.toggle("btn-active", !!settings.compact);
@@ -1657,14 +1705,14 @@
       $("sim-badge").classList.toggle("hidden", simAnchorMs === null);
 
       const dayLabel = st.dayType === "weekend" ? "假日班表" : "平日班表";
-      $("footer-status").textContent = `離線運作 · ${dayLabel} · 走 ${settings.walkMin} 分 / 剩 ${settings.skipMin} 分跳下班`;
+      $("footer-status").textContent = `離線運作 · ${dayLabel} · 步行 ${settings.walkMin} 分`;
 
       // Too-late notice banner (< skipMin)
       if (st.tooLate.length > 0 && st.catchable.length > 0) {
         const soonestMissed = st.tooLate[st.tooLate.length - 1];
         const rem = soonestMissed.depV11Sec - st.nowSec;
         $("missed-banner").classList.remove("hidden");
-        $("missed-text").innerHTML = `⏭ 較早 <strong>${soonestMissed.depV11Str}</strong> 僅剩 <strong>${fmtCountdown(rem)}</strong>（剩不到 ${settings.skipMin} 分），已鎖定下班列車`;
+        $("missed-text").innerHTML = `較早 <strong>${soonestMissed.depV11Str}</strong> 僅剩 <strong>${fmtCountdown(rem)}</strong>（剩不到 ${settings.skipMin} 分），已鎖定下一班列車`;
       } else {
         $("missed-banner").classList.add("hidden");
       }
@@ -1679,12 +1727,9 @@
         $("transfer-card").className = "transfer-card status-wait";
         $("transfer-badge").className = "pill";
         $("transfer-badge").textContent = "休息中";
-        $("transfer-title").textContent = "今日已無 V11 班次";
-        $("transfer-blue-time").textContent = "--:--";
-        $("transfer-note").textContent = "可於設定區使用「時間模擬」測試平日或假日尖峰畫面。";
+        $("transfer-title").textContent = "今日已無轉乘行程";
+        $("transfer-note").textContent = "";
         $("better-tip").classList.add("hidden");
-        $("flow-v11").textContent = "--:--";
-        $("flow-v09").textContent = "--:-- ⇄ --:--";
         $("train-list").innerHTML = `<div style="padding:12px;text-align:center;color:var(--text-muted);">今日已無後續班次</div>`;
       } else {
         const h = st.hero;
@@ -1701,9 +1746,10 @@
         $("transfer-card").className = `transfer-card status-${h.status}`;
         $("transfer-badge").className = pillClassForStatus(h.status);
         $("transfer-badge").textContent = h.badgeText;
-        $("transfer-title").textContent = h.headline;
-        $("transfer-blue-time").textContent = `藍海線 ${h.depBlueStr}`;
-        $("transfer-note").textContent = h.note;
+        $("transfer-title").textContent = h.depBlueSec === null ? "今日已無轉乘班次" :
+          `${h.arrV09Str} 抵站 → ${h.depBlueStr} 轉乘`;
+        $("transfer-note").textContent = h.status === "tight" && h.backupBlueStr ? `若未銜接，下一班藍海線 ${h.backupBlueStr}。` :
+          h.status === "wait" && h.depBlueSec !== null ? h.note : "";
 
         if (st.betterTip) {
           $("better-tip").textContent = st.betterTip;
@@ -1712,9 +1758,6 @@
           $("better-tip").classList.add("hidden");
         }
 
-        $("flow-v11").textContent = h.depV11Str;
-        $("flow-ride").textContent = `─ ${settings.rideMin}分 ─▸`;
-        $("flow-v09").textContent = `${h.arrV09Str} ⇄ ${h.depBlueStr}`;
 
         // Render list
         $("train-list").innerHTML = st.listPreview.map((t) => {
@@ -1726,12 +1769,12 @@
           const tag = isMissed
             ? `（剩不到 ${settings.skipMin} 分）`
             : isHurry
-              ? ` · 🏃 快步趕車`
-              : ` · ${leaveAt} 出門`;
+              ? `已過建議出門時間`
+              : `${leaveAt} 出門`;
           return `
             <button type="button" class="train-row ${isSel ? "selected" : ""} ${isMissed ? "missed" : ""}" data-dep="${t.depV11Str}">
               <div class="row-times">
-                <span class="row-primary">V11 ${t.depV11Str}${tag}</span>
+                <span class="row-primary">${t.depV11Str}<small>${tag}</small></span>
                 <span class="row-secondary">抵 V09 ${t.arrV09Str} → 藍海線 ${t.depBlueStr}</span>
               </div>
               <span class="${pillClassForStatus(t.status)}">${t.badgeText}</span>
@@ -1744,7 +1787,7 @@
             const dep = row.dataset.dep;
             const isCatchable = st.catchable.some((c) => c.depV11Str === dep);
             if (!isCatchable) {
-              showToast(`此班剩不到 ${settings.skipMin} 分鐘，已自動鎖定下班列車`);
+              showToast(`此班剩不到 ${settings.skipMin} 分鐘，已自動鎖定下一班列車`);
               return;
             }
             selectedTrainTime = dep;
@@ -1802,16 +1845,10 @@
     function drawVideoPiPCanvas(st) {
       const canvas = $("pip-canvas");
       const ctx = canvas.getContext("2d");
-      const isDark = settings.theme === "dark" || (settings.theme === "auto" && window.matchMedia("(prefers-color-scheme: dark)").matches);
-
-      const bg = isDark ? "#181c24" : "#ffffff";
-      const card = isDark ? "#1f2430" : "#f3f6fa";
-      const fg = isDark ? "#f1f5f9" : "#111827";
-      const muted = isDark ? "#9aa5b8" : "#5b6576";
-      const green = isDark ? "#4ade80" : "#15803d";
-      const amber = isDark ? "#fbbf24" : "#b45309";
-      const red = isDark ? "#f87171" : "#b91c1c";
-      const blue = isDark ? "#38bdf8" : "#0284c7";
+      const palette = getComputedStyle(document.documentElement);
+      const color = name => palette.getPropertyValue("--" + name).trim();
+      const [bg, card, fg, muted, green, amber, red, blue] =
+        ["surface", "surface-2", "text", "text-muted", "green", "amber", "red", "blue"].map(color);
 
       ctx.fillStyle = bg;
       ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -2072,16 +2109,12 @@
     $("btn-open-tt").addEventListener("click", () => toggleDrawer(true));
     $("btn-close-settings").addEventListener("click", () => toggleDrawer(false));
 
-    $("btn-theme").addEventListener("click", () => {
-      const order = ["auto", "dark", "light"];
-      settings.theme = order[(order.indexOf(settings.theme) + 1) % order.length];
+    $("theme-select").addEventListener("change", (event) => {
+      settings.theme = event.target.value;
       safeStorage.set(STORAGE_SETTINGS_KEY, settings);
       applyThemeAndMode();
-      if (docPipWindow && !docPipWindow.closed) {
-        docPipWindow.document.documentElement.setAttribute("data-theme", settings.theme);
-      }
-      const names = { auto: "跟隨系統", dark: "深色主題", light: "淺色主題" };
-      showToast(`主題：${names[settings.theme]}`);
+      if (docPipWindow && !docPipWindow.closed) docPipWindow.document.documentElement.dataset.theme = settings.theme;
+      render();
     });
 
     document.querySelectorAll(".day-switch button").forEach((btn) => {
@@ -2152,8 +2185,8 @@
     $("btn-export-html").addEventListener("click", exportUpdatedHtml);
 
     $("btn-reset-tt").addEventListener("click", () => {
-      safeStorage.remove(STORAGE_TT_KEY);
       timetables = JSON.parse(JSON.stringify(EMBEDDED_TIMETABLES));
+      safeStorage.set(STORAGE_TT_KEY, timetables);
       selectedTrainTime = null;
       loadEditorForSelectedDay();
       applyThemeAndMode();

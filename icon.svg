@@ -1,18 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#0f172a"/>
-      <stop offset="100%" stop-color="#1e293b"/>
-    </linearGradient>
-  </defs>
-  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
-  <!-- Y-fork tracks: V01 -> V09 -> V11 (Green) & V26 (Blue) -->
-  <path d="M256 410 L256 248" stroke="#e2e8f0" stroke-width="34" stroke-linecap="round"/>
-  <path d="M256 248 L352 126" stroke="#22c55e" stroke-width="34" stroke-linecap="round"/>
-  <path d="M256 248 L146 164" stroke="#38bdf8" stroke-width="34" stroke-linecap="round"/>
-  <!-- Station Nodes -->
-  <circle cx="256" cy="410" r="28" fill="#ef4444" stroke="#ffffff" stroke-width="10"/>
-  <circle cx="256" cy="248" r="30" fill="#ffffff" stroke="#0f172a" stroke-width="10"/>
-  <circle cx="352" cy="126" r="28" fill="#22c55e" stroke="#ffffff" stroke-width="10"/>
-  <circle cx="146" cy="164" r="28" fill="#38bdf8" stroke="#ffffff" stroke-width="10"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 128 128" role="img" aria-labelledby="title desc">
+  <title id="title">淡海輕軌時鐘</title>
+  <desc id="desc">深綠色圓角底，米白色列車的前擋風玻璃中有一組時鐘指針，下方延伸出兩道軌道。</desc>
+  <rect width="128" height="128" rx="28" fill="#173C32"/>
+  <path fill="#A8D7AE" d="M47 85h8l-7 12h32l-7-12h8l15 23h-9l-3-5H44l-3 5h-9z"/>
+  <path fill="#F6F4DF" fill-rule="evenodd" d="
+    M64 20c13 0 23 2 29 6 5 4 7 9 8 17l2 29c1 10-4 17-13 20-9 3-18 4-26 4s-17-1-26-4c-9-3-14-10-13-20l2-29c1-8 3-13 8-17 6-4 16-6 29-6z
+    M64 31c-10 0-18 1-24 3-3 1-4 4-4 7l-2 17c0 3 1 5 4 6 9 4 18 6 26 6s17-2 26-6c3-1 4-3 4-6l-2-17c0-3-1-6-4-7-6-2-14-3-24-3z
+    M36 73l12 4c2 1 3 2 3 4v2l-13-4c-2-1-3-2-3-4z
+    M92 73l-12 4c-2 1-3 2-3 4v2l13-4c2-1 3-2 3-4z"/>
+  <path d="m51 45 13 9 15-15" fill="none" stroke="#B8E2BD" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="64" cy="54" r="3.9" fill="#F6F4DF"/>
 </svg>

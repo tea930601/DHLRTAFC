@@ -1,41 +1,38 @@
-const CACHE_NAME = "danhai-lrt-pwa-v4";
-const ASSETS = [
-  "./",
-  "./index.html",
-  "./timetable-data.js?v=202610v3",
-  "./timetable-data.js",
-  "./manifest.webmanifest",
-  "./icon.svg",
-  "./apple-touch-icon.png",
-  "./icon-192.png",
-  "./icon-512.png"
-];
+const prefix = "danhai-clock-trial:" + self.registration.scope + ":";
+const cacheName = prefix + "1";
+const assets = ["./", "./index.html", "./danhai-clock.html", "./timetable-data.js?v=202610v3",
+  "./timetable-data.js", "./manifest.webmanifest", "./icon.svg", "./icon-192.png",
+  "./icon-512.png", "./apple-touch-icon.png"];
 
-self.addEventListener("install", (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)).then(() => self.skipWaiting())
-  );
+self.addEventListener("install", event => {
+  event.waitUntil((async () => {
+    const cache = await caches.open(cacheName);
+    await cache.addAll(assets);
+    await self.skipWaiting();
+  })());
 });
 
-self.addEventListener("activate", (event) => {
-  event.waitUntil(
-    caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
-      .then(() => self.clients.claim())
-  );
+self.addEventListener("activate", event => {
+  event.waitUntil((async () => {
+    for (const key of await caches.keys()) {
+      if (key.startsWith(prefix) && key !== cacheName) await caches.delete(key);
+    }
+    await self.clients.claim();
+  })());
 });
 
-self.addEventListener("fetch", (event) => {
-  if (event.request.method !== "GET") return;
-  event.respondWith(
-    fetch(event.request)
-      .then((res) => {
-        if (res && res.ok) {
-          const copy = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
-        }
-        return res;
-      })
-      .catch(() => caches.match(event.request, { ignoreSearch: true }))
-  );
+self.addEventListener("fetch", event => {
+  if (event.request.method !== "GET" || !event.request.url.startsWith(self.registration.scope)) return;
+  event.respondWith((async () => {
+    const cache = await caches.open(cacheName);
+    try {
+      const result = await fetch(event.request);
+      if (result.ok) await cache.put(event.request, result.clone());
+      return result;
+    } catch (error) {
+      const saved = await cache.match(event.request, { ignoreSearch: true });
+      if (saved) return saved;
+      throw error;
+    }
+  })());
 });

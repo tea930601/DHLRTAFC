@@ -6,606 +6,121 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="淡海輕軌" />
-  <meta name="theme-color" content="#161b24" media="(prefers-color-scheme: dark)" />
-  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
-  <title>淡海輕軌通 — 全站即時時刻表</title>
+  <meta id="chrome-color" name="theme-color" content="#173c32" />
+  <title>淡海輕軌｜車站時刻</title>
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
   <style>
-    :root {
-      --bg: #f2f4f8;
-      --surface: #ffffff;
-      --surface-2: #f7f9fc;
-      --surface-hover: #edf1f7;
-      --border: #dfe5ef;
-      --border-soft: #eaeff6;
-      --text: #0f172a;
-      --text-muted: #5b667a;
-      --primary: #007aff;
+:root {
+      color-scheme: light;
+      --bg: #eaf0eb;
+      --surface: #fcfcf7;
+      --surface-2: #f0f3ec;
+      --surface-hover: #e4ece3;
+      --border: #bfcfc3;
+      --border-soft: #d7dfd4;
+      --text: #18332c;
+      --text-muted: #52665b;
+      --primary: #215c49;
       --primary-fg: #ffffff;
-      --green: #16803d;
-      --green-bg: rgba(22, 163, 74, 0.11);
-      --green-bd: rgba(22, 163, 74, 0.34);
-      --blue: #0284c7;
-      --blue-bg: rgba(2, 132, 199, 0.11);
-      --blue-bd: rgba(2, 132, 199, 0.34);
-      --red: #dc2626;
-      --red-bg: rgba(220, 38, 38, 0.10);
-      --red-bd: rgba(220, 38, 38, 0.32);
-      --amber: #b45309;
-      --amber-bg: rgba(217, 119, 6, 0.12);
-      --amber-bd: rgba(217, 119, 6, 0.34);
-      --muted-bg: rgba(100, 116, 139, 0.10);
-      --muted-bd: rgba(100, 116, 139, 0.24);
-      --shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
-      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang TC", "Noto Sans TC", "Segoe UI", sans-serif;
-      --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace;
-      --radius-lg: 16px;
-      --radius-md: 12px;
+      --green: #27714e;
+      --green-bg: #e0efe2;
+      --green-bd: #91baa0;
+      --blue: #176581;
+      --blue-bg: #e0eef2;
+      --blue-bd: #95b9c4;
+      --red: #9e3732;
+      --red-bg: #f6e4de;
+      --red-bd: #d4a59a;
+      --amber: #87460e;
+      --amber-bg: #f7ead1;
+      --amber-bd: #c7aa73;
+      --muted-bg: #e8eee7;
+      --muted-bd: #bdcbbf;
+      --mast: #173c32;
+      --mast-text: #f1f6ea;
+      --mast-muted: #cfdfcf;
+      --mast-line: #618472;
     }
-
-    @media (prefers-color-scheme: dark) {
-      :root[data-theme="auto"] {
-        --bg: #0e1117;
-        --surface: #161b24;
-        --surface-2: #1d2330;
-        --surface-hover: #252d3d;
-        --border: #2a3242;
-        --border-soft: #222938;
-        --text: #f3f6fb;
-        --text-muted: #97a3b8;
-        --primary: #3b9eff;
-        --primary-fg: #08101c;
-        --green: #4ade80;
-        --green-bg: rgba(74, 222, 128, 0.14);
-        --green-bd: rgba(74, 222, 128, 0.36);
-        --blue: #38bdf8;
-        --blue-bg: rgba(56, 189, 248, 0.14);
-        --blue-bd: rgba(56, 189, 248, 0.36);
-        --red: #f87171;
-        --red-bg: rgba(248, 113, 113, 0.14);
-        --red-bd: rgba(248, 113, 113, 0.36);
-        --amber: #fbbf24;
-        --amber-bg: rgba(251, 191, 36, 0.15);
-        --amber-bd: rgba(251, 191, 36, 0.36);
-        --muted-bg: rgba(148, 163, 184, 0.13);
-        --muted-bd: rgba(148, 163, 184, 0.26);
-        --shadow: 0 8px 28px rgba(0, 0, 0, 0.38);
-      }
-    }
-
     :root[data-theme="dark"] {
-      --bg: #0e1117;
-      --surface: #161b24;
-      --surface-2: #1d2330;
-      --surface-hover: #252d3d;
-      --border: #2a3242;
-      --border-soft: #222938;
-      --text: #f3f6fb;
-      --text-muted: #97a3b8;
-      --primary: #3b9eff;
-      --primary-fg: #08101c;
-      --green: #4ade80;
-      --green-bg: rgba(74, 222, 128, 0.14);
-      --green-bd: rgba(74, 222, 128, 0.36);
-      --blue: #38bdf8;
-      --blue-bg: rgba(56, 189, 248, 0.14);
-      --blue-bd: rgba(56, 189, 248, 0.36);
-      --red: #f87171;
-      --red-bg: rgba(248, 113, 113, 0.14);
-      --red-bd: rgba(248, 113, 113, 0.36);
-      --amber: #fbbf24;
-      --amber-bg: rgba(251, 191, 36, 0.15);
-      --amber-bd: rgba(251, 191, 36, 0.36);
-      --muted-bg: rgba(148, 163, 184, 0.13);
-      --muted-bd: rgba(148, 163, 184, 0.26);
-      --shadow: 0 8px 28px rgba(0, 0, 0, 0.38);
+      color-scheme: dark;
+      --bg: #101815;
+      --surface: #18231e;
+      --surface-2: #1e2d25;
+      --surface-hover: #293c30;
+      --border: #475b4d;
+      --border-soft: #35473b;
+      --text: #ecf1e6;
+      --text-muted: #afc1b0;
+      --primary: #a1d5ad;
+      --primary-fg: #10271a;
+      --green: #9acfa7;
+      --green-bg: #263d2e;
+      --green-bd: #516e58;
+      --blue: #8fc6d4;
+      --blue-bg: #223b40;
+      --blue-bd: #506f73;
+      --red: #f4a797;
+      --red-bg: #3e2c28;
+      --red-bd: #84635b;
+      --amber: #e7bd7b;
+      --amber-bg: #3c3323;
+      --amber-bd: #807058;
+      --muted-bg: #2d3930;
+      --muted-bd: #526455;
+      --mast: #122920;
+      --mast-text: #e8efdf;
+      --mast-muted: #b4c8b6;
+      --mast-line: #506d58;
+    }
+    @media (prefers-color-scheme: dark) {
+    :root[data-theme="auto"] {
+      color-scheme: dark;
+      --bg: #101815;
+      --surface: #18231e;
+      --surface-2: #1e2d25;
+      --surface-hover: #293c30;
+      --border: #475b4d;
+      --border-soft: #35473b;
+      --text: #ecf1e6;
+      --text-muted: #afc1b0;
+      --primary: #a1d5ad;
+      --primary-fg: #10271a;
+      --green: #9acfa7;
+      --green-bg: #263d2e;
+      --green-bd: #516e58;
+      --blue: #8fc6d4;
+      --blue-bg: #223b40;
+      --blue-bd: #506f73;
+      --red: #f4a797;
+      --red-bg: #3e2c28;
+      --red-bd: #84635b;
+      --amber: #e7bd7b;
+      --amber-bg: #3c3323;
+      --amber-bd: #807058;
+      --muted-bg: #2d3930;
+      --muted-bd: #526455;
+      --mast: #122920;
+      --mast-text: #e8efdf;
+      --mast-muted: #b4c8b6;
+      --mast-line: #506d58;
+    }
     }
 
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-
-    body {
-      margin: 0;
-      background: var(--bg);
-      color: var(--text);
-      font-family: var(--font-sans);
-      font-size: 14px;
-      line-height: 1.45;
-      -webkit-font-smoothing: antialiased;
-      padding-bottom: max(20px, env(safe-area-inset-bottom));
+    :root {
+      --font-sans: -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei UI", "Segoe UI", sans-serif;
+      --font-mono: "Helvetica Neue", -apple-system, "Segoe UI", "PingFang TC", "Microsoft JhengHei UI", sans-serif;
+      --shadow: 0 2px 12px #10251c0d;
     }
-
-    /* Sticky Top Navigation (Solid Opaque Background to avoid iOS Safari blur/glaze glitch) */
-    .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 30;
-      background: var(--surface);
-      border-bottom: 1px solid var(--border-soft);
-      padding: max(12px, calc(env(safe-area-inset-top) + 6px)) max(14px, env(safe-area-inset-right)) 12px max(14px, env(safe-area-inset-left));
-    }
-
-    .topbar-inner {
-      max-width: 1180px;
-      margin: 0 auto;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .station-trigger {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--text);
-      border-radius: 14px;
-      padding: 7px 12px;
-      min-height: 44px;
-      cursor: pointer;
-      min-width: 0;
-      text-align: left;
-      flex: 1;
-      max-width: 340px;
-    }
-
-    .station-trigger:active { transform: scale(0.99); }
-
-    .st-code-badge {
-      font-family: var(--font-mono);
-      font-weight: 800;
-      font-size: 13px;
-      padding: 4px 8px;
-      border-radius: 9px;
-      flex-shrink: 0;
-      border: 1px solid var(--green-bd);
-      background: var(--green-bg);
-      color: var(--green);
-    }
-
-    .st-code-badge.seg-blue { border-color: var(--blue-bd); background: var(--blue-bg); color: var(--blue); }
-    .st-code-badge.seg-shared { border-color: var(--red-bd); background: var(--red-bg); color: var(--red); }
-
-    .st-meta {
-      display: flex;
-      flex-direction: column;
-      min-width: 0;
-      flex: 1;
-    }
-
-    .st-name-row {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      font-size: 16px;
-      font-weight: 800;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .st-sub-row {
-      font-size: 12px;
-      color: var(--text-muted);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .topbar-actions {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-shrink: 0;
-    }
-
-    .icon-btn {
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--text);
-      border-radius: 12px;
-      min-height: 44px;
-      min-width: 44px;
-      padding: 0 10px;
-      font-family: inherit;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 5px;
-    }
-
-    .icon-btn:hover { background: var(--surface-hover); }
-    .icon-btn.active { background: var(--blue-bg); border-color: var(--blue-bd); color: var(--blue); }
-
-    .btn-label-desktop { display: none; }
-
-    /* Main Responsive Shell */
-    .layout {
-      max-width: 1180px;
-      margin: 0 auto;
-      padding: 12px max(14px, env(safe-area-inset-right)) 16px max(14px, env(safe-area-inset-left));
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 14px;
-    }
-
-    /* iPad Sidebar (Hidden on iPhone Pro, shown side-by-side >= 820px) */
-    .ipad-sidebar {
-      display: none;
-    }
-
-    .main-col {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      min-width: 0;
-    }
-
-    /* Status & Clock Strip */
-    .status-strip {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 8px;
-      padding: 0 2px;
-      font-size: 12px;
-      color: var(--text-muted);
-    }
-
-    .clock-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      font-family: var(--font-mono);
-      font-variant-numeric: tabular-nums;
-      font-weight: 700;
-      color: var(--text);
-      font-size: 14px;
-    }
-
-    .seg-switch {
-      display: inline-flex;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 2px;
-    }
-
-    .seg-switch button {
-      border: none;
-      background: transparent;
-      color: var(--text-muted);
-      font-family: inherit;
-      font-size: 12px;
-      font-weight: 600;
-      padding: 5px 10px;
-      border-radius: 8px;
-      cursor: pointer;
-    }
-
-    .seg-switch button.active {
-      background: var(--primary);
-      color: var(--primary-fg);
-    }
-
-    /* Nearby quick-switch banner (for V09/V10/V28 border GPS drift) */
-    .nearby-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 8px 12px;
-      border-radius: 12px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      font-size: 12px;
-      color: var(--text-muted);
-      flex-wrap: wrap;
-    }
-
-    .nearby-chips {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-
-    .chip-btn {
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--text);
-      border-radius: 999px;
-      padding: 4px 10px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      font-family: inherit;
-    }
-
-    .chip-btn.primary {
-      background: var(--blue-bg);
-      border-color: var(--blue-bd);
-      color: var(--blue);
-    }
-
-    /* 3-Terminal ETA Summary Bar (V01 / V11 / V26) */
-    .eta-section-title {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--text-muted);
-      padding: 0 2px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .eta-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 8px;
-    }
-
-    .eta-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 10px 9px;
-      box-shadow: var(--shadow);
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-      min-width: 0;
-    }
-
-    .eta-card.t-red   { border-top: 3px solid var(--red); }
-    .eta-card.t-green { border-top: 3px solid var(--green); }
-    .eta-card.t-blue  { border-top: 3px solid var(--blue); }
-
-    .eta-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 4px;
-      font-size: 12px;
-      font-weight: 700;
-    }
-
-    .eta-code {
-      font-family: var(--font-mono);
-      font-size: 12px;
-    }
-
-    .eta-time {
-      font-family: var(--font-mono);
-      font-variant-numeric: tabular-nums;
-      font-size: 22px;
-      font-weight: 800;
-      line-height: 1.1;
-      letter-spacing: -0.02em;
-    }
-
-    .eta-time.here {
-      font-family: var(--font-sans);
-      font-size: 15px;
-      color: var(--text-muted);
-      padding: 4px 0;
-    }
-
-    .eta-sub {
-      font-size: 12px;
-      color: var(--text-muted);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    /* Direction Cards Grid */
-    .dir-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 10px;
-    }
-
-    .dir-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      box-shadow: var(--shadow);
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-    }
-
-    .dir-head {
-      padding: 11px 14px;
-      border-bottom: 1px solid var(--border-soft);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .dir-head.line-green { background: var(--green-bg); }
-    .dir-head.line-blue  { background: var(--blue-bg); }
-    .dir-head.line-red   { background: var(--red-bg); }
-
-    .dir-title-wrap {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      min-width: 0;
-    }
-
-    .line-dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      flex-shrink: 0;
-    }
-
-    .dir-title {
-      font-size: 15px;
-      font-weight: 800;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 700;
-      border: 1px solid var(--muted-bd);
-      background: var(--muted-bg);
-      color: var(--text-muted);
-      white-space: nowrap;
-    }
-
-    .pill-green { background: var(--green-bg); border-color: var(--green-bd); color: var(--green); }
-    .pill-blue  { background: var(--blue-bg);  border-color: var(--blue-bd);  color: var(--blue); }
-    .pill-red   { background: var(--red-bg);   border-color: var(--red-bd);   color: var(--red); }
-    .pill-amber { background: var(--amber-bg); border-color: var(--amber-bd); color: var(--amber); }
-
-    .dir-body {
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .dir-hero {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .countdown-wrap {
-      display: flex;
-      align-items: baseline;
-      gap: 4px;
-    }
-
-    .countdown-min {
-      font-family: var(--font-mono);
-      font-variant-numeric: tabular-nums;
-      font-size: 40px;
-      font-weight: 800;
-      line-height: 1;
-      letter-spacing: -0.03em;
-    }
-
-    .countdown-unit {
-      font-size: 15px;
-      font-weight: 700;
-      color: var(--text-muted);
-    }
-
-    .countdown-sec {
-      font-family: var(--font-mono);
-      font-variant-numeric: tabular-nums;
-      font-size: 15px;
-      font-weight: 600;
-      color: var(--text-muted);
-      margin-left: 2px;
-    }
-
-    .countdown-arriving {
-      font-size: 26px;
-      font-weight: 800;
-      color: var(--amber);
-    }
-
-    .dep-eta-box {
-      text-align: right;
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      gap: 2px;
-    }
-
-    .dep-time-big {
-      font-family: var(--font-mono);
-      font-variant-numeric: tabular-nums;
-      font-size: 18px;
-      font-weight: 800;
-    }
-
-    .eta-dest-line {
-      font-family: var(--font-mono);
-      font-variant-numeric: tabular-nums;
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--text-muted);
-    }
-
-    /* Transfer box inside card (for V10/V11 -> Blue or V26/V27/V28 -> Green) */
-    .transfer-strip {
-      padding: 8px 10px;
-      border-radius: 10px;
-      background: var(--surface-2);
-      border: 1px solid var(--border-soft);
-      font-size: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-
-    /* Next trains strip */
-    .next-strip {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      overflow-x: auto;
-      padding-bottom: 2px;
-    }
-
-    .next-chip {
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--text);
-      border-radius: 10px;
-      padding: 6px 10px;
-      font-family: var(--font-mono);
-      font-variant-numeric: tabular-nums;
-      font-size: 12px;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      gap: 1px;
-      min-width: 104px;
-      text-align: left;
-      flex-shrink: 0;
-    }
-
-    .next-chip.active {
-      background: var(--blue-bg);
-      border-color: var(--blue-bd);
-    }
-
-    .next-chip-sub {
-      color: var(--text-muted);
-      font-size: 12px;
-    }
-
-    /* iPad Route Map List */
+    :focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+    select, button { font: inherit; cursor: pointer; }
+    .theme-select { color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 5px; padding: 5px; }
+        /* iPad Route Map List */
     .map-card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
+      border-radius: 0;
       box-shadow: var(--shadow);
       overflow: hidden;
     }
@@ -807,78 +322,107 @@
     .toast.show { opacity: 1; }
     .hidden { display: none !important; }
 
-    /* iPad & Wide Screen Auto-Adaptation (>= 820px) */
-    @media (min-width: 820px) {
-      .btn-label-desktop { display: inline; }
-      .layout {
-        grid-template-columns: 310px minmax(0, 1fr);
-        align-items: start;
-        gap: 18px;
-        padding-top: 16px;
-      }
-      .ipad-sidebar {
-        display: block;
-        position: sticky;
-        top: 78px;
-        max-height: calc(100vh - 96px);
-        overflow-y: auto;
-      }
-      .dir-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-      .dir-card.span-2 {
-        grid-column: 1 / -1;
-      }
-      .eta-card {
-        padding: 12px 14px;
-      }
-      .eta-time {
-        font-size: 26px;
-      }
-      .modal-backdrop {
-        align-items: center;
-        padding: 20px;
-      }
-      .sheet {
-        border-radius: 20px;
-      }
+    * { box-sizing:border-box }
+    body { margin:0; background:var(--bg); color:var(--text); font:15px/1.5 var(--font-sans); -webkit-font-smoothing:antialiased; font-variant-numeric:tabular-nums }
+    button { color:inherit }
+    .topbar { background:var(--mast); color:var(--mast-text); padding:max(12px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) 16px max(18px,env(safe-area-inset-left)) }
+    .topbar-inner,.layout { max-width:1000px; margin:auto }
+    .mast-row,.brand,.topbar-actions,.station-line,.station-trigger,.footnote,.status-strip,.row-top,.trip-top,.later-title { display:flex;align-items:center }
+    .mast-row,.station-line,.status-strip,.footnote,.row-top,.trip-top,.later-title { justify-content:space-between;gap:12px }
+    .brand { gap:7px; font-size:14px;font-weight:650;letter-spacing:.06em }
+    .brand img { width:23px;height:23px;border-radius:4px }
+    .topbar-actions { gap:3px }
+    .topbar-actions button,.topbar-actions select,.station-trigger { background:transparent;border:0;color:var(--mast-text) }
+    .topbar-actions button,.topbar-actions select { min-height:40px;padding:4px 6px;font-size:13px }
+    .topbar-actions select { border-bottom:1px solid var(--mast-line);border-radius:0 }
+    select option { background:var(--surface);color:var(--text) }
+    .topbar :focus-visible { outline-color:var(--mast-muted) }
+    .station-line { margin-top:8px }
+    .station-trigger { padding:0;gap:10px;text-align:left;min-width:0;min-height:44px }
+    .st-code-badge { border:1px solid var(--mast-muted);color:var(--mast-muted);padding:1px 6px;border-radius:4px;font-size:16px;font-weight:650;letter-spacing:.02em }
+    #hdr-name {font-size:clamp(25px,6vw,36px);font-weight:680;line-height:1.25}
+    .chev { border:solid var(--mast-muted);border-width:0 1.5px 1.5px 0;width:8px;height:8px;transform:rotate(45deg);margin:0 3px 3px }
+    #hdr-gps { color:var(--mast-muted);font-size:12px;margin-top:4px }
+    .layout { background:var(--surface);min-height:calc(100vh - 130px);padding:16px max(20px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left)) }
+    .main-col {min-width:0}
+    .ipad-sidebar {display:none}
+    .status-strip,.footnote,.eyebrow,.later-title,.journey-heading,.sub,.transfer-extra {color:var(--text-muted);font-size:13px}
+    .status-strip { flex-wrap:wrap;gap:4px }
+    .status-strip select {background:var(--surface);color:var(--text);border:0;border-bottom:1px solid var(--border);border-radius:0;padding:4px 0;min-height:34px}
+    .service-day {display:flex;align-items:center;gap:7px}
+    #sim-badge { color:var(--amber);font-weight:650 }
+    .nearby-bar { padding:10px 0;border-bottom:1px solid var(--border);font-size:13px }
+    .chip-btn,.action-btn { color:var(--text);background:var(--surface-2);border:1px solid var(--border);border-radius:5px;padding:6px 10px;min-height:38px }
+    .trip {padding:22px 0 20px;border-bottom:1px solid var(--border)}
+    .trip-top {align-items:flex-end}
+    .eyebrow,.journey-heading,.later-title h2,.dir-label {font-size:13px;font-weight:650;letter-spacing:.055em;margin:0;color:var(--text-muted)}
+    .trip h1 {font-size:clamp(25px,5.9vw,36px);line-height:1.22;margin:7px 0 5px;font-weight:680;letter-spacing:-.025em;overflow-wrap:anywhere}
+    .counter {display:flex;align-items:baseline;gap:4px;flex-shrink:0;font-size:14px;font-weight:650}
+    .counter b {font:550 clamp(47px,12vw,73px)/.94 var(--font-mono);font-variant-numeric:tabular-nums;letter-spacing:-.055em}
+    .counter.state {font-size:16px;color:var(--amber)}
+    .times {font-family:var(--font-mono);font-variant-numeric:tabular-nums}
+    .journey,.departures {padding:19px 0 15px;border-bottom:1px solid var(--border)}
+    .stop {display:grid;grid-template-columns:12px 1fr auto;column-gap:9px;margin-top:15px}
+    .stop-mark {width:10px;height:10px;margin-top:7px;border-radius:50%;border:2px solid var(--green)}
+    .stop-mark.blue {border-color:var(--blue)}
+    .stop-mark.transfer {outline:1px solid var(--border);outline-offset:2px}
+    .stop-name {font-size:18px;font-weight:640;line-height:1.3}
+    .stop-code {font-size:12px;color:var(--text-muted);margin-left:6px;font-weight:500;white-space:nowrap}
+    .arr-time {font:580 21px/1.25 var(--font-mono);font-variant-numeric:tabular-nums}
+    .transfer-extra {grid-column:2/-1;margin-top:3px;line-height:1.55}
+    .warning {color:var(--amber);font-weight:600}
+    .later-title {margin-bottom:5px}
+    .next-row,.dir-choice {width:100%;padding:10px 0;background:transparent;border:0;text-align:left;display:grid;align-items:center;gap:9px;min-height:46px}
+    .next-row {grid-template-columns:auto 1fr auto;border-bottom:1px solid var(--border-soft)}
+    .next-row:last-child,.dir-choice:last-child {border-bottom:0}
+    .next-row:hover,.dir-choice:hover {background:var(--surface-2)}
+    .next-row time {font:550 21px var(--font-mono);font-variant-numeric:tabular-nums}
+    .next-row .side,.dir-choice small {color:var(--text-muted);font-size:12px;white-space:nowrap}
+    .next-row .description {font-size:13px}
+    .direction-menu {padding:14px 0 10px;border-bottom:1px solid var(--border)}
+    .dir-choice {grid-template-columns:1fr auto;border-bottom:1px solid var(--border-soft);font-size:15px}
+    .dir-choice[aria-pressed=true] .dir-name {font-weight:700;color:var(--primary)}
+    .dir-choice[aria-pressed=true] .dir-name::before {content:'▸ ';color:var(--primary)}
+    .return-next {border:none;border-bottom:1px solid var(--border);background:transparent;color:var(--primary);font-size:13px;min-height:35px;padding:3px}
+    .footnote {padding-top:13px;font-size:12px;flex-wrap:wrap}
+    .empty {padding:12px 0 6px;color:var(--text-muted)}
+    .pill {font-size:12px;color:var(--text-muted)}
+    .map-head,.map-group-label {background:var(--surface-2)}
+    @media(min-width:760px){
+      .modal-backdrop {align-items:center;padding:20px}.sheet {border-radius:12px}
+
+      .topbar {padding-left:26px;padding-right:26px}
+      .layout {display:grid;grid-template-columns:205px minmax(0,1fr);gap:30px;padding:20px 26px 28px}
+      .ipad-sidebar {display:block;align-self:start;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}
+      .map-card {border-right:1px solid var(--border);border-radius:0}
+      .main-col {max-width:680px}
+      .station-list-btn {min-height:40px}
+      .trip,.journey,.departures {padding-top:22px;padding-bottom:20px}
+    }
+    @media(max-width:360px) {
+      .topbar {padding-left:13px;padding-right:13px}
+      .topbar-actions {gap:0}
+      .layout {padding-left:15px;padding-right:15px}
+      .topbar-actions button,.topbar-actions select {padding-left:3px;padding-right:3px}
+      .counter b {font-size:43px}
     }
   </style>
 </head>
 <body>
-  <!-- Sticky Top Bar -->
-  <header class="topbar">
-    <div class="topbar-inner">
-      <button id="btn-station-picker" type="button" class="station-trigger" aria-label="切換淡海輕軌車站">
-        <span id="hdr-code" class="st-code-badge">V11</span>
-        <span class="st-meta">
-          <span class="st-name-row">
-            <span id="hdr-name">崁頂</span>
-            <span style="font-size:12px;color:var(--text-muted);">▾</span>
-          </span>
-          <span id="hdr-gps" class="st-sub-row">正在取得定位…</span>
-        </span>
-      </button>
 
-      <div class="topbar-actions">
-        <button id="btn-locate" type="button" class="icon-btn" title="重新抓取 GPS 最近車站">
-          <span>📍</span>
-          <span class="btn-label-desktop">定位</span>
-        </button>
-        <button id="btn-settings" type="button" class="icon-btn" title="設定、模擬與匯入班表">
-          <span>⚙</span>
-        </button>
-      </div>
-    </div>
-  </header>
-
-  <!-- Main Adaptive Layout (iPhone Pro: 1-col / iPad: 2-col Dashboard) -->
+  <header class="topbar"><div class="topbar-inner">
+    <div class="mast-row"><div class="brand"><img src="./icon.svg" alt="">淡海輕軌</div>
+      <div class="topbar-actions"><button id="btn-locate" type="button">定位</button><select id="theme-select" class="theme-select" aria-label="外觀模式" title="外觀模式"><option value="auto">跟隨系統</option><option value="light">日間</option><option value="dark">夜間</option></select><button id="btn-settings" type="button">設定</button></div></div>
+    <div class="station-line"><button id="btn-station-picker" type="button" class="station-trigger" aria-label="切換車站">
+      <span id="hdr-code" class="st-code-badge">V11</span><span id="hdr-name">崁頂</span><i class="chev" aria-hidden="true"></i></button></div>
+    <div id="hdr-gps"></div>
+  </div></header>
   <main class="layout">
     <!-- iPad Left Sidebar: Full 14-Station Interactive Map -->
     <aside class="ipad-sidebar">
       <div class="map-card">
         <div class="map-head">
-          <span>淡海輕軌 14 站速切</span>
+          <span>沿線車站</span>
           <span id="ipad-gps-tag" class="pill">定位中</span>
         </div>
         <div id="ipad-station-list"></div>
@@ -887,62 +431,20 @@
 
     <!-- Main Content Column -->
     <section class="main-col">
-      <!-- Clock + Day Type Switch -->
-      <div class="status-strip">
-        <div class="clock-pill">
-          <span id="clock-now">--:--:--</span>
-          <span id="sim-badge" class="pill pill-amber hidden">模擬中</span>
-          <span id="tt-badge" class="pill">範例時刻表</span>
-        </div>
-        <div class="seg-switch" role="group" aria-label="平假日班表切換">
-          <button type="button" data-day="auto" class="active">自動</button>
-          <button type="button" data-day="weekday">平日</button>
-          <button type="button" data-day="weekend">假日</button>
-        </div>
-      </div>
 
+      <div class="status-strip"><div class="service-day"><span id="eta-day-label"></span>
+        <select id="day-select" aria-label="班表類型"><option value="auto">自動</option><option value="weekday">平日</option><option value="weekend">假日</option></select></div>
+        <span id="sim-badge" class="hidden">時間模擬中</span></div>
       <!-- Nearby Station Quick Switch / Manual Lock Hint -->
       <div id="nearby-bar" class="nearby-bar hidden">
         <span id="nearby-text"></span>
         <div id="nearby-chips" class="nearby-chips"></div>
       </div>
 
-      <!-- 3-Terminal ETA Summary (V01 / V11 / V26) -->
-      <div>
-        <div class="eta-section-title" style="margin-bottom:6px;">
-          <span>預計抵達端點時間（搭最近一班）</span>
-          <span id="eta-day-label">平日班表</span>
-        </div>
-        <div class="eta-grid">
-          <div class="eta-card t-red">
-            <div class="eta-top">
-              <span class="eta-code" style="color:var(--red);">V01</span>
-              <span>紅樹林</span>
-            </div>
-            <div id="eta-v01-time" class="eta-time">--:--</div>
-            <div id="eta-v01-sub" class="eta-sub">--</div>
-          </div>
-          <div class="eta-card t-green">
-            <div class="eta-top">
-              <span class="eta-code" style="color:var(--green);">V11</span>
-              <span>崁頂</span>
-            </div>
-            <div id="eta-v11-time" class="eta-time">--:--</div>
-            <div id="eta-v11-sub" class="eta-sub">--</div>
-          </div>
-          <div class="eta-card t-blue">
-            <div class="eta-top">
-              <span class="eta-code" style="color:var(--blue);">V26</span>
-              <span>漁人碼頭</span>
-            </div>
-            <div id="eta-v26-time" class="eta-time">--:--</div>
-            <div id="eta-v26-sub" class="eta-sub">--</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Live Direction Countdown Cards -->
-      <div id="dir-grid" class="dir-grid"></div>
+      <div id="direction-list"></div>
+      <div id="trip-panel"></div>
+      <div id="later"></div>
+      <footer class="footnote"><span id="tt-badge"></span><span>現在時間 <time id="clock-now"></time></span></footer>
     </section>
   </main>
 
@@ -963,7 +465,7 @@
   <div id="modal-settings" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="設定與時刻表">
     <div class="sheet">
       <div class="sheet-head">
-        <span>⚙ 設定、測試模擬與班表更新</span>
+        <span>設定</span>
         <button id="btn-close-settings" type="button" class="action-btn">完成</button>
       </div>
       <div class="sheet-body">
@@ -971,13 +473,13 @@
           <label>外觀主題</label>
           <div class="btn-row">
             <button type="button" class="action-btn theme-btn" data-theme="auto">跟隨系統</button>
-            <button type="button" class="action-btn theme-btn" data-theme="dark">深色</button>
-            <button type="button" class="action-btn theme-btn" data-theme="light">淺色</button>
+            <button type="button" class="action-btn theme-btn" data-theme="dark">夜間</button>
+            <button type="button" class="action-btn theme-btn" data-theme="light">日間</button>
           </div>
         </div>
 
         <div class="field">
-          <label>快速模擬（不在淡水時也能測試各站與尖離峰效果）</label>
+          <label>時間與車站模擬</label>
           <div class="btn-row">
             <input id="inp-sim-time" type="time" value="17:25" style="width:124px;" />
             <button id="btn-sim-apply" type="button" class="action-btn primary">套用時間</button>
@@ -1024,8 +526,8 @@
     const OFFICIAL = window.DANHAI_DATA.officialSchedules;
     const STATION_MAP = Object.fromEntries(STATIONS.map((s) => [s.id, s]));
 
-    const KEY_LAST_STATION = "danhai_ios_last_station_v1";
-    const KEY_SETTINGS = "danhai_ios_settings_v2";
+    const KEY_LAST_STATION = "danhai_trial_last_station_v1";
+    const KEY_SETTINGS = "danhai_trial_station_settings_v1";
 
     const GPS_NEARBY_RADIUS_M = 2000; // Within 2km -> auto lock station; >2km -> keep last manual station
 
@@ -1037,11 +539,11 @@
 
     let settings = Object.assign(
       { dayMode: "auto", theme: "auto", maxTransferWaitMin: 10, graceSec: 75 },
-      storage.get(KEY_SETTINGS) || {}
+      storage.get(KEY_SETTINGS) || storage.get("danhai_ios_settings_v2") || {}
     );
 
     // Active station defaults to last manually selected station (V11 on very first visit)
-    let currentStationId = storage.get(KEY_LAST_STATION) || "V11";
+    let currentStationId = storage.get(KEY_LAST_STATION) || storage.get("danhai_ios_last_station_v1") || "V11";
     if (!STATION_MAP[currentStationId]) currentStationId = "V11";
 
     let selectionSource = "saved"; // "gps" | "manual" | "saved"
@@ -1054,8 +556,8 @@
 
     let simAnchorMs = null;
     let simStartSec = null;
-    // Per-card selected upcoming index (reset when station changes)
-    let cardSelectedIdx = {};
+    // Explicit selections reset when the station, timetable or simulation changes.
+    let tripSelection = {};
 
     const $ = (id) => document.getElementById(id);
 
@@ -1185,7 +687,7 @@
       const v09ToV01G = toSecs(v09T.toV01G);
       const v09ToV01B = toSecs(v09T.toV01B);
 
-      const grace = Math.max(0, Number(settings.graceSec) || 75);
+      const grace = Math.max(0, Number(settings.graceSec));
       // Keep trains on screen during boarding/dwell grace window so arriving trains don't vanish early
       const isUpcoming = (depSec) => depSec >= nowSec - grace;
 
@@ -1382,12 +884,8 @@
         }
       }
 
-      // Compute Top 3-Terminal ETA Summary (V01 / V11 / V26)
-      const etaV01 = st.id === "V01" ? { here: true } : toV01Direct[0] || null;
-      const etaV11 = st.id === "V11" ? { here: true } : (st.segment === "blue" ? toV11Transfer[0] : toV11Direct[0]) || null;
-      const etaV26 = st.id === "V26" ? { here: true } : (st.segment === "green" ? toV26Transfer[0] : toV26Direct[0]) || null;
-
-      return { st, dayType, nowSec, cards, eta: { V01: etaV01, V11: etaV11, V26: etaV26 } };
+      const connections = new Map([...toV11Transfer, ...toV26Transfer].map(train => [train.depSec, train]));
+      return { st, dayType, nowSec, cards, connections };
     }
 
     // --- GPS Geolocation (Live Auto-Update + Resume Refresh) ---
@@ -1419,7 +917,7 @@
           currentStationId = dists[0].id;
           selectionSource = "gps";
           manualOriginGpsId = null;
-          if (changed) cardSelectedIdx = {};
+          if (changed) tripSelection = {};
           if (userInitiated) {
             showToast(`已定位至最近車站：${dists[0].id} ${STATION_MAP[dists[0].id].name}（${fmtDist(dists[0].distM)}）`);
           } else if (changed && movedToNewStation) {
@@ -1492,7 +990,7 @@
       currentStationId = stationId;
       selectionSource = "manual";
       manualOriginGpsId = gpsState.nearest ? gpsState.nearest.id : null;
-      cardSelectedIdx = {};
+      tripSelection = {};
       storage.set(KEY_LAST_STATION, stationId);
       closeModals();
       render();
@@ -1500,31 +998,115 @@
     }
 
     // --- Rendering ---
-    function renderEtaBox(code, data, nowSec) {
-      const elTime = $(`eta-${code.toLowerCase()}-time`);
-      const elSub = $(`eta-${code.toLowerCase()}-sub`);
+    const endpoints = { v01: "V01", green: "V11", blue: "V26" };
+    const systemDark = matchMedia("(prefers-color-scheme: dark)");
 
-      if (data && data.here) {
-        elTime.textContent = "目前本站";
-        elTime.className = "eta-time here";
-        elSub.textContent = "你正在此站";
+    function applyAppearance() {
+      const mode = settings.theme;
+      document.documentElement.dataset.theme = mode;
+      $("theme-select").value = mode;
+      const night = mode === "dark" || (mode === "auto" && systemDark.matches);
+      $("chrome-color").content = night ? "#122920" : "#173c32";
+      document.querySelectorAll(".theme-btn").forEach((button) => {
+        const selected = button.dataset.theme === mode;
+        button.classList.toggle("primary", selected);
+        button.setAttribute("aria-pressed", String(selected));
+      });
+    }
+
+    function trainId(train) {
+      return train.depSec + "-" + (train.lineTag.startsWith("藍海") ? "b" : "g");
+    }
+
+    function waitText(transfer) {
+      if (transfer.status === "tight") return "同分轉乘";
+      if (transfer.status === "wait") return `候車較久 · 等 ${transfer.waitMin} 分`;
+      return `轉乘等 ${transfer.waitMin} 分`;
+    }
+
+    function timeAway(sec) {
+      if (sec < 0) return "表定已發";
+      if (sec < 60) return "即將發車";
+      return Math.ceil(sec / 60) + " 分後";
+    }
+
+    function stopRow(train) {
+      const tf = train.transfer;
+      const accent = train.destCode === "V26" || (!tf && train.lineTag.startsWith("藍海")) ? "blue" : "";
+      const info = tf
+        ? `於 V09 濱海沙崙轉${train.destCode === "V26" ? "藍海線" : "綠山線"}<br>${fmtHHMM(tf.arrV09Sec)} 抵站 · ${fmtHHMM(tf.depNextSec)} 轉乘 · <span class="${tf.status === "ok" ? "" : "warning"}">${tf.status === "ok" ? "等 " + tf.waitMin + " 分" : waitText(tf)}</span>`
+        : "直達";
+      return `<div class="stop"><i aria-hidden="true" class="stop-mark ${accent} ${tf ? "transfer" : ""}"></i>
+        <div class="stop-name">${train.destName}<span class="stop-code">${train.destCode}</span></div>
+        <time class="arr-time">${fmtHHMM(train.etaSec)}</time><div class="transfer-extra">${info}</div></div>`;
+    }
+
+    // Keep controls stable while the clock ticks, including a focused preview button.
+    const lastMarkup = new Map();
+    function updateSection(id, markup) {
+      if (lastMarkup.get(id) === markup) return;
+      lastMarkup.set(id, markup);
+      const host = $(id);
+      const focused = host.contains(document.activeElement) ? document.activeElement.dataset.control : null;
+      host.innerHTML = markup;
+      if (focused) {
+        const control = [...host.querySelectorAll("[data-control]")].find(el => el.dataset.control === focused);
+        if (control) control.focus({ preventScroll: true });
+      }
+    }
+
+    function renderDepartures(res) {
+      const { st, nowSec, connections } = res;
+      const interchangeKey = st.segment === "green" ? "blue" : st.segment === "blue" ? "green" : null;
+      const directions = res.cards.filter(card => card.key !== interchangeKey);
+      const firstAvailable = directions.filter(card => card.trains.length)
+        .sort((left, right) => left.trains[0].depSec - right.trains[0].depSec)[0];
+      const current = directions.find(card => card.key === tripSelection.direction) || firstAvailable || directions[0];
+      const menu = directions.length === 1 ? "" : '<div class="direction-menu"><h2 class="dir-label">各方向最近班次</h2>' +
+        directions.map(card => {
+          const t = card.trains[0];
+          const name = STATION_MAP[endpoints[card.key]].name;
+          return `<button class="dir-choice" type="button" data-dir="${card.key}" data-control="${card.key}" aria-pressed="${card === current}">
+            <span class="dir-name">往${name}</span><small>${t ? fmtHHMM(t.depSec) + " 發 · " + fmtHHMM(t.etaSec) + " 抵" : "已收班"}</small></button>`;
+        }).join("") + "</div>";
+      updateSection("direction-list", menu);
+
+      const upcoming = current.trains;
+      const active = upcoming.find(t => trainId(t) === tripSelection.train) || upcoming[0];
+      if (!active) {
+        updateSection("trip-panel", `<div class="trip"><p class="eyebrow">往${STATION_MAP[endpoints[current.key]].name}</p><h1>本方向已收班</h1></div>`);
+        updateSection("later", "");
         return;
       }
-      if (!data) {
-        elTime.textContent = "已收班";
-        elTime.className = "eta-time here";
-        elSub.textContent = "今日無後續車";
-        return;
+      const preview = active !== upcoming[0];
+      const transferTrain = current.key === "v01" ? connections.get(active.depSec) : null;
+      let stops = stopRow(active);
+      if (transferTrain) {
+        stops += stopRow(transferTrain);
+      } else if (current.key === "v01" && interchangeKey) {
+        stops += `<p class="sub">本班無可用的 V09 轉乘班次前往${STATION_MAP[endpoints[interchangeKey]].name}。</p>`;
       }
+      updateSection("trip-panel", `<section class="trip"><div class="eyebrow">${preview ? "班次預覽" : active.depSec < nowSec ? "最近表定班次" : "下一班車"}</div>
+        <div class="trip-top"><div><h1>往${active.destName}</h1><div class="sub">${fmtHHMM(active.depSec)} 表定發車 · ${active.lineTag}</div></div>
+        <div id="departure-counter" class="counter" aria-label="距表定發車"></div></div></section>
+        <section class="journey"><h2 class="journey-heading">搭這班車，預計抵達</h2>${stops}</section>`);
+      const remain = active.depSec - nowSec;
+      const clock = $("departure-counter");
+      const value = remain < 0 ? "表定已發" : remain === 0 ? "表定發車" :
+        `<b>${remain < 60 ? remain : Math.ceil(remain / 60)}</b>${remain < 60 ? "秒後" : "分後"}`;
+      clock.classList.toggle("state", remain <= 0);
+      if (clock.innerHTML !== value) clock.innerHTML = value;
 
-      const waitDepMin = Math.max(0, Math.ceil((data.depSec - nowSec) / 60));
-      elTime.textContent = fmtHHMM(data.etaSec);
-      elTime.className = "eta-time";
-      if (data.transfer) {
-        elSub.textContent = `經V09轉·等${data.transfer.waitMin}分`;
-      } else {
-        elSub.textContent = waitDepMin <= 0 ? "進站中 · 直達" : `${waitDepMin}分後發 · 直達`;
-      }
+      const rows = upcoming.filter(t => t !== active).map(t => {
+        const connection = current.key === "v01" ? connections.get(t.depSec) : null;
+        const tf = connection?.transfer;
+        const description = tf ? "V09 " + waitText(tf) : fmtHHMM(t.etaSec) + " 抵 " + t.destName;
+        return `<button class="next-row" type="button" data-dir="${current.key}" data-train="${trainId(t)}" data-control="${trainId(t)}">
+          <time>${fmtHHMM(t.depSec)}</time><span class="description ${tf && tf.status !== "ok" ? "warning" : ""}">${description}</span>
+          <span class="side">${timeAway(t.depSec - nowSec)} ›</span></button>`;
+      }).join("");
+      updateSection("later", rows ? `<section class="departures"><div class="later-title"><h2>${preview ? "其他班次" : "後續班次"} · 往${active.destName}</h2>
+        ${preview ? '<button type="button" class="return-next" data-control="back" data-dir="' + current.key + '">回到最近班次</button>' : ""}</div>${rows}</section>` : "");
     }
 
     function renderStationListInto(containerEl) {
@@ -1544,16 +1126,16 @@
             ? "background:var(--green-bg);color:var(--green);"
             : s.segment === "blue"
               ? "background:var(--blue-bg);color:var(--blue);"
-              : "background:var(--red-bg);color:var(--red);";
+              : "background:var(--muted-bg);color:var(--text-muted);";
           return `
             <button type="button" class="station-list-btn ${isSel ? "selected" : ""}" data-st="${id}">
               <span class="st-row-left">
                 <span class="st-row-code" style="${codeStyle}">${id}</span>
                 <span>${s.name}</span>
-                ${isGpsNear ? `<span class="pill pill-blue">📍 最近</span>` : ""}
+                ${isGpsNear ? `<span class="pill pill-blue">最近</span>` : ""}
               </span>
               <span class="st-row-right">
-                ${typeof dist === "number" ? `<span>${fmtDist(dist)}</span>` : `<span>${s.offsetFromV01}分</span>`}
+                ${typeof dist === "number" ? `<span>${fmtDist(dist)}</span>` : `<span title="距紅樹林的參考車程">${s.offsetFromV01}分</span>`}
               </span>
             </button>
           `;
@@ -1572,15 +1154,7 @@
       const res = computeStationSchedule(currentStationId, nowSec, dayType);
       const st = res.st;
 
-      // Apply Theme & Day Switch
-      document.documentElement.setAttribute("data-theme", settings.theme);
-      document.querySelectorAll(".seg-switch button").forEach((b) => {
-        b.classList.toggle("active", b.dataset.day === settings.dayMode);
-      });
-      document.querySelectorAll(".theme-btn").forEach((b) => {
-        b.classList.toggle("primary", b.dataset.theme === settings.theme);
-      });
-
+      $("day-select").value = settings.dayMode;
       // Header station pill
       $("hdr-code").textContent = st.id;
       $("hdr-code").className = `st-code-badge seg-${st.segment}`;
@@ -1592,8 +1166,8 @@
         gpsText = "正在抓取 GPS 最近車站…";
         ipadTag = "定位中…";
       } else if (gpsState.status === "ok" && selectionSource === "gps") {
-        gpsText = `📍 GPS 自動定位 · 距 ${fmtDist(gpsState.nearest.distM)}`;
-        ipadTag = `📍 ${gpsState.nearest.id} (${fmtDist(gpsState.nearest.distM)})`;
+        gpsText = `自動定位 · 距 ${fmtDist(gpsState.nearest.distM)}`;
+        ipadTag = ` ${gpsState.nearest.id} (${fmtDist(gpsState.nearest.distM)})`;
       } else if (gpsState.status === "ok" && selectionSource === "manual") {
         gpsText = `手動選站（GPS 最近為 ${gpsState.nearest.id}）`;
         ipadTag = `手動 · 近 ${gpsState.nearest.id}`;
@@ -1601,7 +1175,7 @@
         gpsText = `不在輕軌沿線（近 ${gpsState.nearest.id} ${fmtDist(gpsState.nearest.distM)}）· 上次選站`;
         ipadTag = `離站 ${fmtDist(gpsState.nearest.distM)}`;
       } else if (gpsState.status === "denied") {
-        gpsText = `未啟用定位 · 上次選站（點 ▾ 換站）`;
+        gpsText = `定位未啟用 · ${selectionSource === "manual" ? "手動選站" : "上次選站"}`;
         ipadTag = "手動選站";
       } else {
         gpsText = `上次選站 · ${st.note}`;
@@ -1613,7 +1187,7 @@
       $("clock-now").textContent = fmtHHMMSS(nowSec);
       $("sim-badge").classList.toggle("hidden", simAnchorMs === null);
       $("tt-badge").textContent = window.DANHAI_DATA.timetableVersion || "115/10 官方原表";
-      $("tt-badge").className = "pill pill-blue";
+
       $("eta-day-label").textContent = dayType === "weekend" ? "假日班表" : "平日班表";
 
       // Nearby quick-switch bar
@@ -1624,11 +1198,11 @@
         if (showSnapBack) {
           const nSt = STATION_MAP[gpsState.nearest.id];
           $("nearby-text").textContent = `目前檢視手動選站`;
-          $("nearby-chips").innerHTML = `<button type="button" class="chip-btn primary" id="btn-snap-gps">📍 回到最近站 ${nSt.id} ${nSt.name}（${fmtDist(gpsState.nearest.distM)}）</button>`;
+          $("nearby-chips").innerHTML = `<button type="button" class="chip-btn primary" id="btn-snap-gps">回到最近站 ${nSt.id} ${nSt.name}（${fmtDist(gpsState.nearest.distM)}）</button>`;
           $("btn-snap-gps").addEventListener("click", () => {
             currentStationId = gpsState.nearest.id;
             selectionSource = "gps";
-            cardSelectedIdx = {};
+            tripSelection = {};
             render();
           });
         } else {
@@ -1641,108 +1215,16 @@
         $("nearby-bar").classList.add("hidden");
       }
 
-      // 3-Terminal ETA Strip
-      renderEtaBox("V01", res.eta.V01, nowSec);
-      renderEtaBox("V11", res.eta.V11, nowSec);
-      renderEtaBox("V26", res.eta.V26, nowSec);
-
-      // Direction Cards
-      $("dir-grid").innerHTML = res.cards.map((card) => {
-        const dotColor = card.lineTheme === "green" ? "var(--green)" : card.lineTheme === "blue" ? "var(--blue)" : "var(--red)";
-        const selIdx = Math.min(cardSelectedIdx[card.key] || 0, Math.max(0, card.trains.length - 1));
-        const activeTrain = card.trains[selIdx] || null;
-
-        if (!activeTrain) {
-          return `
-            <article class="dir-card ${card.span2 ? "span-2" : ""}">
-              <div class="dir-head line-${card.lineTheme}">
-                <div class="dir-title-wrap">
-                  <span class="line-dot" style="background:${dotColor};"></span>
-                  <span class="dir-title">${card.title}</span>
-                </div>
-                <span class="pill">已收班</span>
-              </div>
-              <div class="dir-body" style="color:var(--text-muted);">
-                今日此方向已無後續列車，可點右上角 ⚙ 使用「時間模擬」測試各時段畫面。
-              </div>
-            </article>
-          `;
-        }
-
-        const remSec = activeTrain.depSec - nowSec;
-        const mins = Math.floor(Math.max(0, remSec) / 60);
-        const secs = Math.max(0, remSec) % 60;
-        const isBoarding = remSec < 0;
-        const isArriving = remSec >= 0 && remSec < 60;
-
-        const transferHtml = activeTrain.transfer ? (() => {
-          const tf = activeTrain.transfer;
-          const badgeCls = tf.status === "ok" ? "pill-green" : tf.status === "tight" ? "pill-amber" : "";
-          const badgeTxt = tf.status === "ok" ? `✓ V09 等 ${tf.waitMin} 分直轉` : tf.status === "tight" ? `⚠ V09 僅 ${tf.waitMin} 分（緊湊）` : `⏳ V09 需等 ${tf.waitMin} 分`;
-          return `
-            <div class="transfer-strip">
-              <span>V09 濱海沙崙 ${fmtHHMM(tf.arrV09Sec)} 抵 ⇄ ${fmtHHMM(tf.depNextSec)} 轉乘</span>
-              <span class="pill ${badgeCls}">${badgeTxt}</span>
-            </div>
-          `;
-        })() : "";
-
-        const nextChips = card.trains.map((t, idx) => {
-          const diff = t.depSec - nowSec;
-          const m = Math.ceil(diff / 60);
-          const chipTiming = diff < 0 ? "進站中" : diff < 60 ? "即將進站" : `${m}分`;
-          const sub = t.transfer
-            ? `抵${t.destCode} ${fmtHHMM(t.etaSec)}·等${t.transfer.waitMin}分`
-            : `抵${t.destCode} ${fmtHHMM(t.etaSec)}`;
-          return `
-            <button type="button" class="next-chip ${idx === selIdx ? "active" : ""}" data-card="${card.key}" data-idx="${idx}">
-              <strong>${fmtHHMM(t.depSec)}（${chipTiming}）</strong>
-              <span class="next-chip-sub">${sub}</span>
-            </button>
-          `;
-        }).join("");
-
-        return `
-          <article class="dir-card ${card.span2 ? "span-2" : ""}">
-            <div class="dir-head line-${card.lineTheme}">
-              <div class="dir-title-wrap">
-                <span class="line-dot" style="background:${dotColor};"></span>
-                <span class="dir-title">${card.title}</span>
-              </div>
-              <span class="pill pill-${card.lineTheme}">${activeTrain.lineTag}</span>
-            </div>
-            <div class="dir-body">
-              <div class="dir-hero">
-                <div class="countdown-wrap">
-                  ${isBoarding
-                    ? `<span class="countdown-arriving" style="color:var(--green);">進站停靠中</span>`
-                    : isArriving
-                      ? `<span class="countdown-arriving">即將進站</span>`
-                      : `<span class="countdown-min">${mins}</span><span class="countdown-unit">分</span><span class="countdown-sec">${String(secs).padStart(2, "0")}秒</span>`
-                  }
-                </div>
-                <div class="dep-eta-box">
-                  <span class="dep-time-big">${isBoarding ? "表定 " : ""}${fmtHHMM(activeTrain.depSec)} 發車</span>
-                  <span class="eta-dest-line">預計 ${fmtHHMM(activeTrain.etaSec)} 抵 ${activeTrain.destCode}</span>
-                </div>
-              </div>
-              ${transferHtml}
-              <div class="next-strip">${nextChips}</div>
-            </div>
-          </article>
-        `;
-      }).join("");
-
-      document.querySelectorAll(".next-chip").forEach((chip) => {
-        chip.addEventListener("click", () => {
-          cardSelectedIdx[chip.dataset.card] = Number(chip.dataset.idx);
-          render();
-        });
-      });
+      renderDepartures(res);
 
       // Render station lists (iPad sidebar + iPhone bottom sheet)
-      renderStationListInto($("ipad-station-list"));
-      if ($("modal-stations").classList.contains("open")) {
+      const listKey = JSON.stringify([currentStationId, gpsState.status, gpsState.distances]);
+      if ($("ipad-station-list").dataset.state !== listKey) {
+        renderStationListInto($("ipad-station-list"));
+        $("ipad-station-list").dataset.state = listKey;
+      }
+      if ($("modal-stations").classList.contains("open") && $("sheet-station-list").dataset.state !== listKey) {
+        $("sheet-station-list").dataset.state = listKey;
         renderStationListInto($("sheet-station-list"));
       }
     }
@@ -1770,24 +1252,29 @@
 
     $("btn-locate").addEventListener("click", () => requestGPS(true));
 
-    document.querySelectorAll(".seg-switch button").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        settings.dayMode = btn.dataset.day;
-        storage.set(KEY_SETTINGS, settings);
-        render();
-      });
+    document.querySelector(".main-col").addEventListener("click", event => {
+      const control = event.target.closest("button[data-dir]");
+      if (!control) return;
+      tripSelection = { direction: control.dataset.dir, train: control.dataset.train };
+      render();
     });
-
-    document.querySelectorAll(".theme-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        settings.theme = btn.dataset.theme;
-        storage.set(KEY_SETTINGS, settings);
-        render();
-      });
+    $("day-select").addEventListener("change", event => {
+      settings.dayMode = event.target.value;
+      tripSelection = {};
+      storage.set(KEY_SETTINGS, settings);
+      render();
     });
-
+    function chooseTheme(mode) {
+      settings.theme = mode;
+      storage.set(KEY_SETTINGS, settings);
+      applyAppearance();
+    }
+    $("theme-select").addEventListener("change", event => chooseTheme(event.target.value));
+    document.querySelectorAll(".theme-btn").forEach(button =>
+      button.addEventListener("click", () => chooseTheme(button.dataset.theme)));
+    systemDark.addEventListener("change", applyAppearance);
     $("inp-grace-sec").addEventListener("change", () => {
-      settings.graceSec = Math.min(180, Math.max(0, Number($("inp-grace-sec").value) || 75));
+      settings.graceSec = Math.min(180, Math.max(0, Number($("inp-grace-sec").value)));
       storage.set(KEY_SETTINGS, settings);
       render();
     });
@@ -1803,7 +1290,7 @@
       if (s === null) return;
       simStartSec = s;
       simAnchorMs = Date.now();
-      cardSelectedIdx = {};
+      tripSelection = {};
       $("inp-sim-time").value = hhmm;
       render();
       showToast(`已模擬時間 ${hhmm}`);
@@ -1815,7 +1302,7 @@
     $("btn-sim-reset").addEventListener("click", () => {
       simAnchorMs = null;
       simStartSec = null;
-      cardSelectedIdx = {};
+      tripSelection = {};
       render();
       showToast("已恢復即時系統時間");
     });
@@ -1842,6 +1329,7 @@
     }
 
     // Boot
+    applyAppearance();
     render();
     requestGPS(false, true);
     startLiveGPSWatch();
