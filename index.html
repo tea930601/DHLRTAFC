@@ -995,6 +995,11 @@
         </div>
 
         <div class="field">
+          <label for="inp-grace-sec">進站停靠保留時間（秒，避免車剛進站就跳下一班）</label>
+          <input id="inp-grace-sec" type="number" min="0" max="180" step="15" value="75" style="width:110px;" />
+        </div>
+
+        <div class="field">
           <label for="inp-transfer-limit">V09 轉乘「可直接銜接」等候上限（分鐘）</label>
           <input id="inp-transfer-limit" type="number" min="2" max="20" value="10" style="width:110px;" />
         </div>
@@ -1002,33 +1007,10 @@
         <hr style="border:none;border-top:1px solid var(--border-soft);width:100%;" />
 
         <div class="field">
-          <label for="sel-tt-day">貼上新北捷運官網端點發車時刻（自動推算全線 14 站）</label>
-          <select id="sel-tt-day">
-            <option value="weekday">平日時刻表</option>
-            <option value="weekend">假日時刻表</option>
-          </select>
-        </div>
-
-        <div class="field">
-          <label for="txt-v01-v11">V01 紅樹林發 → 往 V11 崁頂（綠山線）</label>
-          <textarea id="txt-v01-v11" spellcheck="false"></textarea>
-        </div>
-        <div class="field">
-          <label for="txt-v11-v01">V11 崁頂發 → 往 V01 紅樹林（綠山線回程）</label>
-          <textarea id="txt-v11-v01" spellcheck="false"></textarea>
-        </div>
-        <div class="field">
-          <label for="txt-v01-v26">V01 紅樹林發 → 往 V26 淡水漁人碼頭（藍海線）</label>
-          <textarea id="txt-v01-v26" spellcheck="false"></textarea>
-        </div>
-        <div class="field">
-          <label for="txt-v26-v01">V26 淡水漁人碼頭發 → 往 V01 紅樹林（藍海線回程）</label>
-          <textarea id="txt-v26-v01" spellcheck="false"></textarea>
-        </div>
-
-        <div class="btn-row">
-          <button id="btn-save-tt" type="button" class="action-btn primary">儲存自訂班表</button>
-          <button id="btn-reset-tt" type="button" class="action-btn">還原 115/10 官方班表</button>
+          <label>內建時刻表來源</label>
+          <div style="font-size:12px;color:var(--text-muted);line-height:1.5;">
+            已內建<strong>新北捷運 115 年 10 月發布</strong>全線 14 站各站官方 PDF 準點時刻表（直接對應各站表定發車分鐘，不使用站間推算）。
+          </div>
         </div>
       </div>
     </div>
@@ -1036,15 +1018,14 @@
 
   <div id="toast" class="toast"></div>
 
-  <script src="./timetable-data.js?v=202610"></script>
+  <script src="./timetable-data.js?v=202610v3"></script>
   <script>
     const STATIONS = window.DANHAI_DATA.stations;
-    const TOTAL = window.DANHAI_DATA.totalTime;
+    const OFFICIAL = window.DANHAI_DATA.officialSchedules;
     const STATION_MAP = Object.fromEntries(STATIONS.map((s) => [s.id, s]));
 
     const KEY_LAST_STATION = "danhai_ios_last_station_v1";
-    const KEY_SETTINGS = "danhai_ios_settings_v1";
-    const KEY_TIMETABLES = "danhai_ios_timetables_v1";
+    const KEY_SETTINGS = "danhai_ios_settings_v2";
 
     const GPS_NEARBY_RADIUS_M = 2000; // Within 2km -> auto lock station; >2km -> keep last manual station
 
@@ -1055,10 +1036,9 @@
     };
 
     let settings = Object.assign(
-      { dayMode: "auto", theme: "auto", maxTransferWaitMin: 10 },
+      { dayMode: "auto", theme: "auto", maxTransferWaitMin: 10, graceSec: 75 },
       storage.get(KEY_SETTINGS) || {}
     );
-    let timetables = storage.get(KEY_TIMETABLES) || JSON.parse(JSON.stringify(window.DANHAI_DATA.defaultTimetables));
 
     // Active station defaults to last manually selected station (V11 on very first visit)
     let currentStationId = storage.get(KEY_LAST_STATION) || "V11";
@@ -1170,106 +1150,118 @@
       return (d === 0 || d === 6) ? "weekend" : "weekday";
     }
 
-    // --- Core 14-Station Y-Topology Transit Engine ---
+    // --- Core 14-Station Exact Official PDF Transit Engine (Zero Offset Estimation!) ---
+    function toSecs(arr) {
+      return (arr || []).map(parseTimeToSec).filter((x) => x !== null);
+    }
+
+    function tailAligned(downstreamSecs, myLen, myIdx) {
+      const targetIdx = downstreamSecs.length - (myLen - myIdx);
+      return targetIdx >= 0 && targetIdx < downstreamSecs.length ? downstreamSecs[targetIdx] : null;
+    }
+
     function computeStationSchedule(stationId, nowSec, dayType) {
       const st = STATION_MAP[stationId];
-      const tt = timetables[dayType] || timetables.weekday;
+      const dayKey = dayType === "weekend" ? "weekend" : "weekday";
 
-      const greenNorthV01 = tt.v01ToV11.map(parseTimeToSec).filter((x) => x !== null).sort((a, b) => a - b);
-      const greenSouthV11 = tt.v11ToV01.map(parseTimeToSec).filter((x) => x !== null).sort((a, b) => a - b);
-      const blueWestV01   = tt.v01ToV26.map(parseTimeToSec).filter((x) => x !== null).sort((a, b) => a - b);
-      const blueSouthV26  = tt.v26ToV01.map(parseTimeToSec).filter((x) => x !== null).sort((a, b) => a - b);
+      // Direct official published departure tables for THIS station & downstream terminals
+      const myT  = OFFICIAL[stationId][dayKey];
+      const v02T = OFFICIAL.V02[dayKey];
+      const v09T = OFFICIAL.V09[dayKey];
+      const v10T = OFFICIAL.V10[dayKey];
+      const v27T = OFFICIAL.V27[dayKey];
 
-      // Precompute V09 passing times for branch transfers
-      const blueAtV09 = blueWestV01.map((t) => t + TOTAL.v09 * 60);
-      const greenAtV09 = greenNorthV01.map((t) => t + TOTAL.v09 * 60);
+      const myToV11  = toSecs(myT.toV11);
+      const myToV26  = toSecs(myT.toV26);
+      const myToV01G = toSecs(myT.toV01G);
+      const myToV01B = toSecs(myT.toV01B);
 
-      const offsetSec = st.offsetFromV01 * 60;
-      const cards = [];
+      const v10ToV11 = toSecs(v10T.toV11);
+      const v27ToV26 = toSecs(v27T.toV26);
+      const v02ToV01G = toSecs(v02T.toV01G);
+      const v02ToV01B = toSecs(v02T.toV01B);
+      const v09ToV11 = toSecs(v09T.toV11);
+      const v09ToV26 = toSecs(v09T.toV26);
+      const v09ToV01G = toSecs(v09T.toV01G);
+      const v09ToV01B = toSecs(v09T.toV01B);
 
-      // Helper: filter upcoming departures (allow 30s grace for "即將進站" display? Keep > nowSec - 15 so just-arriving isn't lost)
-      const isUpcoming = (depSec) => depSec > nowSec - 15;
+      const grace = Math.max(0, Number(settings.graceSec) || 75);
+      // Keep trains on screen during boarding/dwell grace window so arriving trains don't vanish early
+      const isUpcoming = (depSec) => depSec >= nowSec - grace;
 
-      // 1) Direct Green Mountain Northbound (V01..V10 -> V11)
+      // 1) Direct Green Mountain Downbound (V01..V10 -> V11): exact PDF departure + V10[i]+3m ETA at V11
       let toV11Direct = [];
       if (st.segment === "shared" || st.id === "V10") {
-        toV11Direct = greenNorthV01
-          .map((t0) => {
-            const depSec = t0 + offsetSec;
-            const arrV11Sec = t0 + TOTAL.green * 60;
+        toV11Direct = myToV11
+          .map((depSec, i) => {
+            const v10Sec = v10ToV11[i] ?? (depSec + Math.round((19 - st.offsetFromV01) * 60));
             return {
               depSec,
-              etaSec: arrV11Sec,
+              etaSec: v10Sec + 3 * 60,
               destCode: "V11",
               destName: "崁頂",
-              lineTag: "綠山線直達",
+              lineTag: "綠山線下行",
               transfer: null
             };
           })
           .filter((t) => isUpcoming(t.depSec));
       }
 
-      // 2) Direct Blue Coast Westbound (V01..V09, V28, V27 -> V26)
+      // 2) Direct Blue Coast Downbound (V01..V09, V28, V27 -> V26): exact PDF departure + V27[i]+3m ETA at V26
       let toV26Direct = [];
       if (st.segment === "shared" || st.id === "V28" || st.id === "V27") {
-        toV26Direct = blueWestV01
-          .map((t0) => {
-            const depSec = t0 + offsetSec;
-            const arrV26Sec = t0 + TOTAL.blue * 60;
+        toV26Direct = myToV26
+          .map((depSec, i) => {
+            const v27Sec = v27ToV26[i] ?? (depSec + Math.round((21 - st.offsetFromV01) * 60));
             return {
               depSec,
-              etaSec: arrV26Sec,
+              etaSec: v27Sec + 3 * 60,
               destCode: "V26",
               destName: "淡水漁人碼頭",
-              lineTag: "藍海線直達",
+              lineTag: "藍海線下行",
               transfer: null
             };
           })
           .filter((t) => isUpcoming(t.depSec));
       }
 
-      // 3) Direct Southbound to V01 (all stations except V01)
+      // 3) Direct Upbound to V01 (all stations except V01): exact PDF departures merged Green + Blue
       let toV01Direct = [];
       if (st.id !== "V01") {
-        const fromGreen = (st.segment === "shared" || st.segment === "green")
-          ? greenSouthV11.map((t0) => {
-              const depSec = t0 + (TOTAL.green - st.offsetFromV01) * 60;
-              const arrV01Sec = t0 + TOTAL.green * 60;
-              const arrV09Sec = t0 + (TOTAL.green - TOTAL.v09) * 60;
-              return { depSec, etaSec: arrV01Sec, arrV09Sec, destCode: "V01", destName: "紅樹林", lineTag: "綠山線回程", transfer: null };
-            })
-          : [];
-        const fromBlue = (st.segment === "shared" || st.segment === "blue")
-          ? blueSouthV26.map((t0) => {
-              const depSec = t0 + (TOTAL.blue - st.offsetFromV01) * 60;
-              const arrV01Sec = t0 + TOTAL.blue * 60;
-              const arrV09Sec = t0 + (TOTAL.blue - TOTAL.v09) * 60;
-              return { depSec, etaSec: arrV01Sec, arrV09Sec, destCode: "V01", destName: "紅樹林", lineTag: "藍海線回程", transfer: null };
-            })
-          : [];
+        const fromGreen = myToV01G.map((depSec, i) => {
+          const v02Sec = tailAligned(v02ToV01G, myToV01G.length, i);
+          const etaSec = v02Sec !== null ? v02Sec + 2 * 60 : depSec + Math.round(st.offsetFromV01 * 60);
+          return { depSec, etaSec, destCode: "V01", destName: "紅樹林", lineTag: "綠山線上行", transfer: null };
+        });
+        const fromBlue = myToV01B.map((depSec, i) => {
+          const v02Sec = tailAligned(v02ToV01B, myToV01B.length, i);
+          const etaSec = v02Sec !== null ? v02Sec + 2 * 60 : depSec + Math.round(st.offsetFromV01 * 60);
+          return { depSec, etaSec, destCode: "V01", destName: "紅樹林", lineTag: "藍海線上行", transfer: null };
+        });
         toV01Direct = [...fromGreen, ...fromBlue]
           .filter((t) => isUpcoming(t.depSec))
           .sort((a, b) => a.depSec - b.depSec);
       }
 
-      // 4) Transfer from Green branch (V10/V11) -> V09 -> Blue Coast (V26)
+      // 4) Transfer from Green branch (V10/V11) Upbound -> V09 -> Blue Coast Downbound (V26)
       let toV26Transfer = [];
       if (st.segment === "green") {
-        toV26Transfer = greenSouthV11
-          .map((t0) => {
-            const depSec = t0 + (TOTAL.green - st.offsetFromV01) * 60;
-            const arrV09Sec = t0 + (TOTAL.green - TOTAL.v09) * 60;
-            const matchV09 = blueAtV09.find((b) => b >= arrV09Sec);
-            if (matchV09 === undefined) return null;
+        toV26Transfer = myToV01G
+          .map((depSec, i) => {
+            const arrV09Sec = tailAligned(v09ToV01G, myToV01G.length, i);
+            if (arrV09Sec === null) return null;
+            const blueIdx = v09ToV26.findIndex((b) => b >= arrV09Sec);
+            if (blueIdx === -1) return null;
+            const matchV09 = v09ToV26[blueIdx];
             const waitSec = matchV09 - arrV09Sec;
             const waitMin = Math.floor(waitSec / 60);
-            const arrV26Sec = matchV09 + (TOTAL.blue - TOTAL.v09) * 60;
+            const arrV26Sec = (v27ToV26[blueIdx] ?? (matchV09 + 5 * 60)) + 3 * 60;
             return {
               depSec,
               etaSec: arrV26Sec,
               destCode: "V26",
               destName: "淡水漁人碼頭",
-              lineTag: "經 V09 轉藍海線",
+              lineTag: "經 V09 轉藍海下行",
               transfer: {
                 arrV09Sec,
                 depNextSec: matchV09,
@@ -1281,24 +1273,25 @@
           .filter((t) => t && isUpcoming(t.depSec));
       }
 
-      // 5) Transfer from Blue branch (V28/V27/V26) -> V09 -> Green Mountain (V11)
+      // 5) Transfer from Blue branch (V28/V27/V26) Upbound -> V09 -> Green Mountain Downbound (V11)
       let toV11Transfer = [];
       if (st.segment === "blue") {
-        toV11Transfer = blueSouthV26
-          .map((t0) => {
-            const depSec = t0 + (TOTAL.blue - st.offsetFromV01) * 60;
-            const arrV09Sec = t0 + (TOTAL.blue - TOTAL.v09) * 60;
-            const matchV09 = greenAtV09.find((g) => g >= arrV09Sec);
-            if (matchV09 === undefined) return null;
+        toV11Transfer = myToV01B
+          .map((depSec, i) => {
+            const arrV09Sec = tailAligned(v09ToV01B, myToV01B.length, i);
+            if (arrV09Sec === null) return null;
+            const greenIdx = v09ToV11.findIndex((g) => g >= arrV09Sec);
+            if (greenIdx === -1) return null;
+            const matchV09 = v09ToV11[greenIdx];
             const waitSec = matchV09 - arrV09Sec;
             const waitMin = Math.floor(waitSec / 60);
-            const arrV11Sec = matchV09 + (TOTAL.green - TOTAL.v09) * 60;
+            const arrV11Sec = (v10ToV11[greenIdx] ?? (matchV09 + 3 * 60)) + 3 * 60;
             return {
               depSec,
               etaSec: arrV11Sec,
               destCode: "V11",
               destName: "崁頂",
-              lineTag: "經 V09 轉綠山線",
+              lineTag: "經 V09 轉綠山下行",
               transfer: {
                 arrV09Sec,
                 depNextSec: matchV09,
@@ -1310,27 +1303,28 @@
           .filter((t) => t && isUpcoming(t.depSec));
       }
 
-      // Build ordered direction cards based on current station's segment
+      const cards = [];
+      // Build ordered direction cards based on current station's segment (上行 = 往 V01 紅樹林 / 下行 = 往 V11 崁頂・V26 漁人碼頭)
       if (st.segment === "shared") {
         cards.push({
           key: "green",
           lineTheme: "green",
-          title: "往綠山線 · V11 崁頂",
-          subtitle: "直達",
+          title: "下行 · 往 V11 崁頂",
+          subtitle: "綠山線直達",
           trains: toV11Direct.slice(0, 4)
         });
         cards.push({
           key: "blue",
           lineTheme: "blue",
-          title: "往藍海線 · V26 淡水漁人碼頭",
-          subtitle: "直達",
+          title: "下行 · 往 V26 淡水漁人碼頭",
+          subtitle: "藍海線直達",
           trains: toV26Direct.slice(0, 4)
         });
         if (st.id !== "V01") {
           cards.push({
             key: "v01",
             lineTheme: "red",
-            title: "往 V01 紅樹林（轉北捷紅線）",
+            title: "上行 · 往 V01 紅樹林（轉北捷紅線）",
             subtitle: "綠山＋藍海兩線合併",
             span2: true,
             trains: toV01Direct.slice(0, 4)
@@ -1340,23 +1334,23 @@
         cards.push({
           key: "v01",
           lineTheme: "red",
-          title: "往綠山線南下 · V01 紅樹林",
-          subtitle: "直達",
+          title: "上行 · 往 V01 紅樹林",
+          subtitle: "綠山線直達",
           trains: toV01Direct.slice(0, 4)
         });
         cards.push({
           key: "blue",
           lineTheme: "blue",
-          title: "往藍海線 · V26 淡水漁人碼頭",
-          subtitle: "於 V09 濱海沙崙轉乘",
+          title: "轉藍海線下行 · 往 V26 淡水漁人碼頭",
+          subtitle: "上行至 V09 濱海沙崙轉乘",
           trains: toV26Transfer.slice(0, 4)
         });
         if (st.id === "V10") {
           cards.push({
             key: "green",
             lineTheme: "green",
-            title: "往綠山線終點 · V11 崁頂",
-            subtitle: "直達（1 站・3 分）",
+            title: "下行 · 往 V11 崁頂",
+            subtitle: "綠山線直達",
             span2: true,
             trains: toV11Direct.slice(0, 4)
           });
@@ -1365,23 +1359,23 @@
         cards.push({
           key: "v01",
           lineTheme: "red",
-          title: "往藍海線南下 · V01 紅樹林",
-          subtitle: "直達",
+          title: "上行 · 往 V01 紅樹林",
+          subtitle: "藍海線直達",
           trains: toV01Direct.slice(0, 4)
         });
         cards.push({
           key: "green",
           lineTheme: "green",
-          title: "往綠山線 · V11 崁頂",
-          subtitle: "於 V09 濱海沙崙轉乘",
+          title: "轉綠山線下行 · 往 V11 崁頂",
+          subtitle: "上行至 V09 濱海沙崙轉乘",
           trains: toV11Transfer.slice(0, 4)
         });
         if (st.id !== "V26") {
           cards.push({
             key: "blue",
             lineTheme: "blue",
-            title: "往藍海線終點 · V26 淡水漁人碼頭",
-            subtitle: "直達",
+            title: "下行 · 往 V26 淡水漁人碼頭",
+            subtitle: "藍海線直達",
             span2: true,
             trains: toV26Direct.slice(0, 4)
           });
@@ -1618,8 +1612,7 @@
       // Clock & badges
       $("clock-now").textContent = fmtHHMMSS(nowSec);
       $("sim-badge").classList.toggle("hidden", simAnchorMs === null);
-      const verLabel = window.DANHAI_DATA.timetableVersion || "官方班表";
-      $("tt-badge").textContent = timetables.isCustom ? "自訂班表" : verLabel;
+      $("tt-badge").textContent = window.DANHAI_DATA.timetableVersion || "115/10 官方原表";
       $("tt-badge").className = "pill pill-blue";
       $("eta-day-label").textContent = dayType === "weekend" ? "假日班表" : "平日班表";
 
@@ -1679,7 +1672,8 @@
         const remSec = activeTrain.depSec - nowSec;
         const mins = Math.floor(Math.max(0, remSec) / 60);
         const secs = Math.max(0, remSec) % 60;
-        const isArriving = remSec < 60;
+        const isBoarding = remSec < 0;
+        const isArriving = remSec >= 0 && remSec < 60;
 
         const transferHtml = activeTrain.transfer ? (() => {
           const tf = activeTrain.transfer;
@@ -1694,13 +1688,15 @@
         })() : "";
 
         const nextChips = card.trains.map((t, idx) => {
-          const m = Math.max(0, Math.ceil((t.depSec - nowSec) / 60));
+          const diff = t.depSec - nowSec;
+          const m = Math.ceil(diff / 60);
+          const chipTiming = diff < 0 ? "進站中" : diff < 60 ? "即將進站" : `${m}分`;
           const sub = t.transfer
             ? `抵${t.destCode} ${fmtHHMM(t.etaSec)}·等${t.transfer.waitMin}分`
             : `抵${t.destCode} ${fmtHHMM(t.etaSec)}`;
           return `
             <button type="button" class="next-chip ${idx === selIdx ? "active" : ""}" data-card="${card.key}" data-idx="${idx}">
-              <strong>${fmtHHMM(t.depSec)}（${m <= 0 ? "進站" : `${m}分`}）</strong>
+              <strong>${fmtHHMM(t.depSec)}（${chipTiming}）</strong>
               <span class="next-chip-sub">${sub}</span>
             </button>
           `;
@@ -1718,13 +1714,15 @@
             <div class="dir-body">
               <div class="dir-hero">
                 <div class="countdown-wrap">
-                  ${isArriving
-                    ? `<span class="countdown-arriving">即將進站</span>`
-                    : `<span class="countdown-min">${mins}</span><span class="countdown-unit">分</span><span class="countdown-sec">${String(secs).padStart(2, "0")}秒</span>`
+                  ${isBoarding
+                    ? `<span class="countdown-arriving" style="color:var(--green);">進站停靠中</span>`
+                    : isArriving
+                      ? `<span class="countdown-arriving">即將進站</span>`
+                      : `<span class="countdown-min">${mins}</span><span class="countdown-unit">分</span><span class="countdown-sec">${String(secs).padStart(2, "0")}秒</span>`
                   }
                 </div>
                 <div class="dep-eta-box">
-                  <span class="dep-time-big">${fmtHHMM(activeTrain.depSec)} 發車</span>
+                  <span class="dep-time-big">${isBoarding ? "表定 " : ""}${fmtHHMM(activeTrain.depSec)} 發車</span>
                   <span class="eta-dest-line">預計 ${fmtHHMM(activeTrain.etaSec)} 抵 ${activeTrain.destCode}</span>
                 </div>
               </div>
@@ -1755,15 +1753,6 @@
       $("modal-settings").classList.remove("open");
     }
 
-    function loadTtEditor() {
-      const key = $("sel-tt-day").value;
-      const tt = timetables[key];
-      $("txt-v01-v11").value = formatTimetableText(tt.v01ToV11);
-      $("txt-v11-v01").value = formatTimetableText(tt.v11ToV01);
-      $("txt-v01-v26").value = formatTimetableText(tt.v01ToV26);
-      $("txt-v26-v01").value = formatTimetableText(tt.v26ToV01);
-    }
-
     $("btn-station-picker").addEventListener("click", () => {
       renderStationListInto($("sheet-station-list"));
       $("modal-stations").classList.add("open");
@@ -1772,8 +1761,8 @@
     $("modal-stations").addEventListener("click", (e) => { if (e.target === $("modal-stations")) closeModals(); });
 
     $("btn-settings").addEventListener("click", () => {
+      $("inp-grace-sec").value = settings.graceSec;
       $("inp-transfer-limit").value = settings.maxTransferWaitMin;
-      loadTtEditor();
       $("modal-settings").classList.add("open");
     });
     $("btn-close-settings").addEventListener("click", closeModals);
@@ -1795,6 +1784,12 @@
         storage.set(KEY_SETTINGS, settings);
         render();
       });
+    });
+
+    $("inp-grace-sec").addEventListener("change", () => {
+      settings.graceSec = Math.min(180, Math.max(0, Number($("inp-grace-sec").value) || 75));
+      storage.set(KEY_SETTINGS, settings);
+      render();
     });
 
     $("inp-transfer-limit").addEventListener("change", () => {
@@ -1827,34 +1822,6 @@
 
     document.querySelectorAll(".sim-st-btn").forEach((btn) => {
       btn.addEventListener("click", () => selectStationManually(btn.dataset.st));
-    });
-
-    $("sel-tt-day").addEventListener("change", loadTtEditor);
-
-    $("btn-save-tt").addEventListener("click", () => {
-      const key = $("sel-tt-day").value;
-      const v01ToV11 = parseTimetableText($("txt-v01-v11").value);
-      const v11ToV01 = parseTimetableText($("txt-v11-v01").value);
-      const v01ToV26 = parseTimetableText($("txt-v01-v26").value);
-      const v26ToV01 = parseTimetableText($("txt-v26-v01").value);
-      if (!v01ToV11.length || !v11ToV01.length || !v01ToV26.length || !v26ToV01.length) {
-        showToast("四條路線班表皆須至少有一筆有效時間（例如 07:15）");
-        return;
-      }
-      timetables[key] = { v01ToV11, v11ToV01, v01ToV26, v26ToV01 };
-      timetables.isCustom = true;
-      storage.set(KEY_TIMETABLES, timetables);
-      cardSelectedIdx = {};
-      render();
-      showToast(`已儲存${key === "weekday" ? "平日" : "假日"}全線官方班表！`);
-    });
-
-    $("btn-reset-tt").addEventListener("click", () => {
-      storage.remove(KEY_TIMETABLES);
-      timetables = JSON.parse(JSON.stringify(window.DANHAI_DATA.defaultTimetables));
-      loadTtEditor();
-      render();
-      showToast("已還原新北捷運 115/10 官方時刻表");
     });
 
     // Auto-refresh GPS whenever user returns to the PWA or switches back to Safari

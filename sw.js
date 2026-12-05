@@ -1,8 +1,8 @@
-const CACHE_NAME = "danhai-lrt-pwa-v2";
+const CACHE_NAME = "danhai-lrt-pwa-v4";
 const ASSETS = [
   "./",
   "./index.html",
-  "./timetable-data.js?v=202610",
+  "./timetable-data.js?v=202610v3",
   "./timetable-data.js",
   "./manifest.webmanifest",
   "./icon.svg",
@@ -25,7 +25,6 @@ self.addEventListener("activate", (event) => {
   );
 });
 
-// Network-first with fast offline fallback so GitHub Pages updates appear immediately on iOS
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
   event.respondWith(

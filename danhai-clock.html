@@ -700,7 +700,7 @@
             <div id="leave-sub" class="leave-sub">步行緩衝 10 分 · 建議 --:-- 出門</div>
           </div>
           <div class="dep-box">
-            <div class="section-label">V11 發車（往紅樹林）</div>
+            <div class="section-label">V11 上行發車（往紅樹林）</div>
             <div id="v11-dep-time" class="dep-clock">--:--</div>
             <div id="v11-dep-in" class="dep-countdown">剩 --:-- 發車</div>
           </div>
@@ -853,7 +853,7 @@
 
     /*__TIMETABLE_DATA_START__*/
     const EMBEDDED_TIMETABLES = {
-  "version": "115年10月發布",
+  "version": "115年10月官方原表",
   "isCustom": false,
   "weekday": {
     "v11": [
@@ -1009,6 +1009,94 @@
       "23:33",
       "23:53",
       "24:11"
+    ],
+    "v09FromV11": [
+      "06:05",
+      "06:15",
+      "06:25",
+      "06:35",
+      "06:43",
+      "06:50",
+      "06:55",
+      "07:03",
+      "07:08",
+      "07:13",
+      "07:18",
+      "07:23",
+      "07:31",
+      "07:34",
+      "07:38",
+      "07:43",
+      "07:50",
+      "07:55",
+      "08:00",
+      "08:08",
+      "08:15",
+      "08:23",
+      "08:33",
+      "08:45",
+      "08:53",
+      "09:08",
+      "09:23",
+      "09:40",
+      "09:55",
+      "10:05",
+      "10:20",
+      "10:38",
+      "10:55",
+      "11:15",
+      "11:33",
+      "11:50",
+      "12:10",
+      "12:28",
+      "12:45",
+      "13:03",
+      "13:20",
+      "13:38",
+      "13:58",
+      "14:15",
+      "14:33",
+      "14:50",
+      "15:05",
+      "15:20",
+      "15:38",
+      "15:58",
+      "16:13",
+      "16:25",
+      "16:40",
+      "16:50",
+      "17:03",
+      "17:15",
+      "17:23",
+      "17:35",
+      "17:43",
+      "17:55",
+      "18:03",
+      "18:15",
+      "18:28",
+      "18:40",
+      "18:53",
+      "18:58",
+      "19:03",
+      "19:15",
+      "19:28",
+      "19:40",
+      "19:53",
+      "20:08",
+      "20:18",
+      "20:25",
+      "20:38",
+      "20:55",
+      "21:13",
+      "21:28",
+      "21:48",
+      "22:03",
+      "22:18",
+      "22:40",
+      "22:55",
+      "23:15",
+      "23:33",
+      "24:05"
     ]
   },
   "weekend": {
@@ -1147,6 +1235,76 @@
       "23:33",
       "23:53",
       "24:11"
+    ],
+    "v09FromV11": [
+      "06:08",
+      "06:28",
+      "06:45",
+      "06:55",
+      "07:03",
+      "07:20",
+      "07:35",
+      "07:43",
+      "08:00",
+      "08:15",
+      "08:33",
+      "08:50",
+      "09:10",
+      "09:28",
+      "09:45",
+      "10:03",
+      "10:18",
+      "10:35",
+      "10:53",
+      "11:13",
+      "11:30",
+      "11:48",
+      "12:03",
+      "12:20",
+      "12:35",
+      "12:53",
+      "13:08",
+      "13:25",
+      "13:43",
+      "13:58",
+      "14:15",
+      "14:30",
+      "14:48",
+      "15:03",
+      "15:20",
+      "15:35",
+      "15:43",
+      "15:55",
+      "16:08",
+      "16:25",
+      "16:48",
+      "17:03",
+      "17:15",
+      "17:30",
+      "17:43",
+      "17:55",
+      "18:05",
+      "18:15",
+      "18:28",
+      "18:45",
+      "19:05",
+      "19:23",
+      "19:40",
+      "19:58",
+      "20:15",
+      "20:30",
+      "20:48",
+      "20:58",
+      "21:13",
+      "21:30",
+      "21:48",
+      "22:03",
+      "22:18",
+      "22:40",
+      "22:55",
+      "23:15",
+      "23:33",
+      "24:05"
     ]
   }
 };
@@ -1290,9 +1448,10 @@
       return (day === 0 || day === 6) ? "weekend" : "weekday";
     }
 
-    function evaluateTransfer(depV11Str, v09BlueSecs) {
+    function evaluateTransfer(depV11Str, v09BlueSecs, exactArrV09Str) {
       const depV11Sec = parseTimeToSec(depV11Str);
-      const arrV09Sec = depV11Sec + settings.rideMin * 60;
+      const exactArr = exactArrV09Str ? parseTimeToSec(exactArrV09Str) : null;
+      const arrV09Sec = exactArr !== null ? exactArr : (depV11Sec + settings.rideMin * 60);
 
       // Find first Blue Coast Line departure at or after V09 arrival
       let blueIdx = v09BlueSecs.findIndex((s) => s >= arrV09Sec);
@@ -1363,7 +1522,7 @@
       const walkSec = settings.walkMin * 60;
       const skipSec = settings.skipMin * 60;
       const upcomingAll = table.v11
-        .map((str) => evaluateTransfer(str, v09BlueSecs))
+        .map((str, i) => evaluateTransfer(str, v09BlueSecs, (!timetables.isCustom && table.v09FromV11) ? table.v09FromV11[i] : null))
         .filter((t) => t.depV11Sec > nowSec);
 
       // Only skip and lock onto next train when < skipMin (default 5 min) remains
