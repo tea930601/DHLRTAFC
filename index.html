@@ -355,9 +355,11 @@
     .status-strip select {background:var(--surface);color:var(--text);border:0;border-bottom:1px solid var(--border);border-radius:0;padding:4px 0;min-height:34px}
     .service-day {display:flex;align-items:center;gap:7px}
     #sim-badge { color:var(--amber);font-weight:650 }
-    .nearby-bar { padding:10px 0;border-bottom:1px solid var(--border);font-size:13px }
+    .nearby-bar {font-size:13px}
+    .nearby-bar button {min-height:44px}
     .chip-btn,.action-btn { color:var(--text);background:var(--surface-2);border:1px solid var(--border);border-radius:5px;padding:6px 10px;min-height:38px }
-    .trip {padding:22px 0 20px;border-bottom:1px solid var(--border)}
+    .trip {padding:18px 0 20px;border-bottom:1px solid var(--border)}
+    .trip .departure-time {color:var(--text);font-size:17px;font-weight:650;white-space:nowrap}
     .trip-top {align-items:flex-end}
     .eyebrow,.journey-heading,.later-title h2,.dir-label {font-size:13px;font-weight:650;letter-spacing:.055em;margin:0;color:var(--text-muted)}
     .trip h1 {font-size:clamp(25px,5.9vw,36px);line-height:1.22;margin:7px 0 5px;font-weight:680;letter-spacing:-.025em;overflow-wrap:anywhere}
@@ -385,9 +387,12 @@
     .next-row .side,.dir-choice small {color:var(--text-muted);font-size:12px;white-space:nowrap}
     .next-row .description {font-size:13px}
     .direction-menu {padding:14px 0 10px;border-bottom:1px solid var(--border)}
-    .dir-choice {grid-template-columns:1fr auto;border-bottom:1px solid var(--border-soft);font-size:15px}
+    .dir-choice {grid-template-columns:minmax(0,1fr) minmax(0,48%);border-bottom:1px solid var(--border-soft);font-size:15px;padding:8px 10px}
+    .dir-choice .dir-name {overflow-wrap:anywhere}
+    .dir-choice small {text-align:right;white-space:normal}
+    .dir-choice small span {display:inline-block;white-space:nowrap}
+    .dir-choice[aria-pressed=true] {background:var(--surface-2);box-shadow:inset 2px 0 var(--primary)}
     .dir-choice[aria-pressed=true] .dir-name {font-weight:700;color:var(--primary)}
-    .dir-choice[aria-pressed=true] .dir-name::before {content:'▸ ';color:var(--primary)}
     .return-next {border:none;border-bottom:1px solid var(--border);background:transparent;color:var(--primary);font-size:13px;min-height:35px;padding:3px}
     .footnote {padding-top:13px;font-size:12px;flex-wrap:wrap}
     .empty {padding:12px 0 6px;color:var(--text-muted)}
@@ -439,15 +444,12 @@
 
       <div class="status-strip"><div class="service-day"><span id="eta-day-label"></span>
         <select id="day-select" aria-label="班表類型"><option value="auto">自動</option><option value="weekday">平日</option><option value="weekend">假日</option></select></div>
-        <span id="sim-badge" class="hidden">時間模擬中</span></div>
-      <!-- Nearby Station Quick Switch / Manual Lock Hint -->
-      <div id="nearby-bar" class="nearby-bar hidden">
-        <span id="nearby-text"></span>
-        <div id="nearby-chips" class="nearby-chips"></div>
+        <span id="sim-badge" class="hidden">時間模擬中</span>
+        <div id="nearby-bar" class="nearby-bar hidden"></div>
       </div>
-
-      <div id="direction-list"></div>
       <div id="trip-panel"></div>
+      <div id="direction-list"></div>
+      <div id="journey-panel"></div>
       <div id="later"></div>
       <footer class="footnote"><span id="tt-badge"></span><span>現在時間 <time id="clock-now"></time></span></footer>
     </section>
@@ -1066,19 +1068,21 @@
       const firstAvailable = directions.filter(card => card.trains.length)
         .sort((left, right) => left.trains[0].depSec - right.trains[0].depSec)[0];
       const current = directions.find(card => card.key === tripSelection.direction) || firstAvailable || directions[0];
-      const menu = directions.length === 1 ? "" : '<div class="direction-menu"><h2 class="dir-label">各方向最近班次</h2>' +
+      const menu = directions.length === 1 ? "" : '<section class="direction-menu" aria-labelledby="direction-heading"><h2 id="direction-heading" class="dir-label">選擇行車方向</h2>' +
         directions.map(card => {
           const t = card.trains[0];
           const name = STATION_MAP[endpoints[card.key]].name;
-          return `<button class="dir-choice" type="button" data-dir="${card.key}" data-control="${card.key}" aria-pressed="${card === current}">
-            <span class="dir-name">往${name}</span><small>${t ? fmtHHMM(t.depSec) + " 發 · " + fmtHHMM(t.etaSec) + " 抵" : "已收班"}</small></button>`;
-        }).join("") + "</div>";
+          const schedule = t ? `<span>${fmtHHMM(t.depSec)} ${t.depSec < nowSec ? "表定已發" : "發"}</span> · <span>${fmtHHMM(t.etaSec)} 抵</span>` : "已收班";
+          return `<button class="dir-choice" type="button" data-dir="${card.key}" data-control="${card.key}" aria-pressed="${card === current}" aria-controls="trip-panel journey-panel later">
+            <span class="dir-name">往${name}</span><small>${schedule}</small></button>`;
+        }).join("") + "</section>";
       updateSection("direction-list", menu);
 
       const upcoming = current.trains;
       const active = upcoming.find(t => trainId(t) === tripSelection.train) || upcoming[0];
       if (!active) {
-        updateSection("trip-panel", `<div class="trip"><p class="eyebrow">往${STATION_MAP[endpoints[current.key]].name}</p><h1>本方向已收班</h1></div>`);
+        updateSection("trip-panel", `<section class="trip"><p class="eyebrow">本方向已收班</p><h1>往${STATION_MAP[endpoints[current.key]].name}</h1></section>`);
+        updateSection("journey-panel", "");
         updateSection("later", "");
         return;
       }
@@ -1091,9 +1095,9 @@
         stops += `<p class="sub">本班無可用的 V09 轉乘班次前往${STATION_MAP[endpoints[interchangeKey]].name}。</p>`;
       }
       updateSection("trip-panel", `<section class="trip"><div class="eyebrow">${preview ? "班次預覽" : active.depSec < nowSec ? "最近表定班次" : "下一班車"}</div>
-        <div class="trip-top"><div><h1>往${active.destName}</h1><div class="sub">${fmtHHMM(active.depSec)} 表定發車 · ${active.lineTag}</div></div>
-        <div id="departure-counter" class="counter" aria-label="距表定發車"></div></div></section>
-        <section class="journey"><h2 class="journey-heading">搭這班車，預計抵達</h2>${stops}</section>`);
+        <div class="trip-top"><div><h1>往${active.destName}</h1><div class="sub"><time class="departure-time">${fmtHHMM(active.depSec)}</time> 表定發車 · ${active.lineTag}</div></div>
+        <div id="departure-counter" class="counter"></div></div></section>`);
+      updateSection("journey-panel", `<section class="journey"><h2 class="journey-heading">搭這班車，預計抵達</h2>${stops}</section>`);
       const remain = active.depSec - nowSec;
       const clock = $("departure-counter");
       const value = remain < 0 ? "表定已發" : remain === 0 ? "表定發車" :
@@ -1194,30 +1198,11 @@
 
       $("eta-day-label").textContent = dayType === "weekend" ? "假日班表" : "平日班表";
 
-      // Nearby quick-switch bar
       const showSnapBack = gpsState.status === "ok" && selectionSource === "manual" && gpsState.nearest.id !== currentStationId;
       const showSecondNear = gpsState.status === "ok" && selectionSource === "gps" && gpsState.second && gpsState.second.distM <= 700;
-      if (showSnapBack || showSecondNear) {
-        $("nearby-bar").classList.remove("hidden");
-        if (showSnapBack) {
-          const nSt = STATION_MAP[gpsState.nearest.id];
-          $("nearby-text").textContent = `目前檢視手動選站`;
-          $("nearby-chips").innerHTML = `<button type="button" class="chip-btn primary" id="btn-snap-gps">回到最近站 ${nSt.id} ${nSt.name}（${fmtDist(gpsState.nearest.distM)}）</button>`;
-          $("btn-snap-gps").addEventListener("click", () => {
-            currentStationId = gpsState.nearest.id;
-            selectionSource = "gps";
-            tripSelection = {};
-            render();
-          });
-        } else {
-          const s2 = STATION_MAP[gpsState.second.id];
-          $("nearby-text").textContent = `相鄰車站快速切換：`;
-          $("nearby-chips").innerHTML = `<button type="button" class="chip-btn" id="btn-near-2">${s2.id} ${s2.name}（${fmtDist(gpsState.second.distM)}）</button>`;
-          $("btn-near-2").addEventListener("click", () => selectStationManually(s2.id));
-        }
-      } else {
-        $("nearby-bar").classList.add("hidden");
-      }
+      const nearby = showSnapBack ? gpsState.nearest : showSecondNear ? gpsState.second : null;
+      $("nearby-bar").classList.toggle("hidden", !nearby);
+      updateSection("nearby-bar", nearby ? `<button type="button" class="chip-btn" data-control="${nearby.id}" data-station="${nearby.id}" data-gps="${showSnapBack}">${showSnapBack ? "回到最近站" : "切換至"} ${nearby.id} ${STATION_MAP[nearby.id].name}（${fmtDist(nearby.distM)}）</button>` : "");
 
       renderDepartures(res);
 
@@ -1261,10 +1246,25 @@
       if (!control) return;
       tripSelection = { direction: control.dataset.dir, train: control.dataset.train };
       render();
+      const tripPanel = $("trip-panel");
+      if (tripPanel.getBoundingClientRect().top < 0) tripPanel.scrollIntoView({ block: "start" });
+    });
+    $("nearby-bar").addEventListener("click", event => {
+      const button = event.target.closest("button[data-station]");
+      if (!button) return;
+      if (button.dataset.gps === "true") {
+        currentStationId = button.dataset.station;
+        selectionSource = "gps";
+        manualOriginGpsId = null;
+        tripSelection = {};
+        render();
+      } else {
+        selectStationManually(button.dataset.station);
+      }
     });
     $("day-select").addEventListener("change", event => {
       settings.dayMode = event.target.value;
-      tripSelection = {};
+      tripSelection = { direction: tripSelection.direction };
       storage.set(KEY_SETTINGS, settings);
       render();
     });

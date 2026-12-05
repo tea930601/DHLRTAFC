@@ -1,5 +1,5 @@
 const prefix = "danhai-clock-trial:" + self.registration.scope + ":";
-const cacheName = prefix + "2";
+const cacheName = prefix + "3";
 const assets = ["./", "./index.html", "./danhai-clock.html", "./timetable-data.js?v=202610v3",
   "./timetable-data.js", "./manifest.webmanifest", "./icon.svg", "./icon-192.png",
   "./icon-512.png", "./apple-touch-icon.png"];
