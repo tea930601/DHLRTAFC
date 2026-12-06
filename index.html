@@ -538,7 +538,7 @@
 
         <div class="field">
           <label for="inp-grace-sec">進站停靠保留時間（秒，避免車剛進站就跳下一班）</label>
-          <input id="inp-grace-sec" type="number" min="0" max="180" step="15" value="75" style="width:110px;" />
+          <input id="inp-grace-sec" type="number" min="0" max="180" step="15" value="30" style="width:110px;" />
         </div>
 
         <div class="field">
@@ -578,7 +578,7 @@
     };
 
     let settings = Object.assign(
-      { dayMode: "auto", theme: "auto", maxTransferWaitMin: 10, graceSec: 75 },
+      { dayMode: "auto", theme: "auto", maxTransferWaitMin: 10, graceSec: 30 },
       storage.get(KEY_SETTINGS) || storage.get("danhai_ios_settings_v2") || {}
     );
 
